@@ -2,21 +2,40 @@
 
 import type React from "react"
 
-import { useState, useRef } from "react"
+import { useState, useRef, useEffect } from "react"
 import { useWindowStore } from "@/store/window-store"
 import { useSystemSounds } from "@/hooks/use-system-sounds"
 import { StartMenu, type StartMenuRef } from "./start-menu"
-import { SystemTray } from "./system-tray"
 import { pinnedApps, apps } from "@/lib/apps"
 import { useStartMenu } from "@/hooks/use-start-menu"
 import { cn } from "@/lib/utils"
-import { Search } from "lucide-react"
+import { Search, ChevronUp, Wifi, Volume2, Battery } from "lucide-react"
 
-function StartIcon({ className }: { className?: string }) {
+function ClockWithSeconds() {
+  const [time, setTime] = useState<Date | null>(null)
+
+  useEffect(() => {
+    setTime(new Date())
+    const timer = setInterval(() => setTime(new Date()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+
+  if (!time) return null
+
+  const timeString = time.toLocaleTimeString([], {
+    hour: "numeric",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  })
+
+  const dateString = `${time.getMonth() + 1}/${time.getDate()}/${time.getFullYear()}`
+
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor">
-      <path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z" />
-    </svg>
+    <div className="flex flex-col items-center justify-center text-[11px] leading-tight text-white/90 font-sans tracking-tight">
+      <span>{timeString}</span>
+      <span>{dateString}</span>
+    </div>
   )
 }
 
@@ -24,10 +43,10 @@ function Tooltip({ children, label }: { children: React.ReactNode; label: string
   const [show, setShow] = useState(false)
 
   return (
-    <div className="relative" onMouseEnter={() => setShow(true)} onMouseLeave={() => setShow(false)} suppressHydrationWarning>
+    <div className="relative h-full" onMouseEnter={() => setShow(true)} onMouseLeave={() => setShow(false)} suppressHydrationWarning>
       {children}
       {show && (
-        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-[#2d2d2d] text-white/90 text-[11px] rounded-[4px] whitespace-nowrap border border-white/10 shadow-lg pointer-events-none z-[10000]">
+        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-[#2d2d2d] text-white/90 text-[11px] rounded-[2px] whitespace-nowrap border border-white/10 shadow-lg pointer-events-none z-[10000]">
           {label}
         </div>
       )}
@@ -58,8 +77,8 @@ function TaskbarIconButton({
         onClick={onClick}
         data-window-id={dataWindowId}
         className={cn(
-          "relative flex h-11 w-11 items-center justify-center rounded-[8px] transition-all duration-100 md:h-9 md:w-9",
-          "hover:bg-white/10 active:scale-[0.98] hover:scale-[1.03]",
+          "relative flex h-full w-12 items-center justify-center transition-colors duration-75 shrink-0",
+          "hover:bg-white/10 active:bg-white/20",
           isActive && "bg-white/10",
           className,
         )}
@@ -69,8 +88,8 @@ function TaskbarIconButton({
         {hasIndicator && (
           <div
             className={cn(
-              "absolute bottom-0.5 left-1/2 -translate-x-1/2 h-[3px] rounded-full transition-all",
-              isActive ? "w-4 bg-[#60cdff]" : "w-1.5 bg-white/50",
+              "absolute bottom-0 left-1 right-1 h-[2px] transition-all",
+              isActive ? "bg-[#0078d7]" : "bg-white/50",
             )}
           />
         )}
@@ -123,88 +142,153 @@ export function Taskbar() {
 
       <div 
         data-taskbar 
-        className="fixed bottom-0 left-0 right-0 h-[56px] md:h-[46px] bg-[#1c1c1c]/92 backdrop-blur-xl border-t border-white/[0.06] flex items-center z-[9999] pb-[env(safe-area-inset-bottom)]"
+        className="fixed bottom-0 left-0 right-0 h-10 bg-[#0f172a]/90 backdrop-blur-md border-t border-white/5 flex items-center justify-between z-[9999] select-none text-white text-xs"
         suppressHydrationWarning
       >
-        {/* Left section: Start button + Search + Pinned apps */}
-        <div className="flex items-center h-full px-2 gap-0.5" suppressHydrationWarning>
-          <TaskbarIconButton
+        {/* Left section: Start + White Search + Cortana + Task View + App icons */}
+        <div className="flex items-center h-full flex-1 min-w-0" suppressHydrationWarning>
+          
+          {/* Windows Start button */}
+          <button
             data-start-button
             onClick={() => {
               playClick()
               toggleStartMenu()
             }}
-            label="Start"
-            isActive={startMenuOpen}
+            className={cn(
+              "flex h-full w-12 items-center justify-center transition-colors hover:bg-white/10 active:bg-white/20 shrink-0",
+              startMenuOpen && "bg-white/15"
+            )}
+            aria-label="Start"
           >
-            <StartIcon className="h-[20px] w-[20px] text-[#60cdff]" />
-          </TaskbarIconButton>
+            <img 
+              src="/windows-icon-white.png" 
+              alt="Start" 
+              className="h-4 w-4 object-contain" 
+            />
+          </button>
 
-          <TaskbarIconButton
-            data-search-button
-            onClick={() => {
-              playClick()
-              if (!startMenuOpen) {
-                toggleStartMenu()
-                // Focus search after menu opens
-                setTimeout(() => {
-                  startMenuRef.current?.focusSearch()
-                }, 50)
-              } else {
-                // If menu is already open, just focus search
-                startMenuRef.current?.focusSearch()
-              }
-            }}
-            label="Search"
+          {/* Windows 10 White Search Input */}
+          <div className="hidden sm:flex items-center h-full w-64 bg-white text-slate-800 px-3 gap-2 shrink-0">
+            <Search className="h-4 w-4 text-slate-500 shrink-0" />
+            <input
+              type="text"
+              placeholder="Type here to search"
+              onFocus={() => {
+                if (!startMenuOpen) {
+                  toggleStartMenu()
+                  setTimeout(() => {
+                    startMenuRef.current?.focusSearch()
+                  }, 50)
+                }
+              }}
+              className="bg-transparent border-none outline-none text-xs text-slate-900 placeholder-slate-500 w-full font-normal"
+            />
+          </div>
+
+          {/* Cortana Icon Button */}
+          <button 
+            aria-label="Cortana"
+            onClick={playClick}
+            className="flex h-full w-10 items-center justify-center hover:bg-white/10 transition-colors shrink-0"
           >
-            <Search className="h-[20px] w-[20px] text-white/80" strokeWidth={1.5} />
-          </TaskbarIconButton>
+            <img 
+              src="/cortana.png" 
+              alt="Cortana" 
+              className="h-4 w-4 object-contain" 
+            />
+          </button>
 
-          {pinnedApps.map((app) => {
-            const appWindows = windows.filter((w) => w.appId === app.id)
-            const hasOpenWindows = appWindows.length > 0
-            const isActive = appWindows.some((w) => w.id === activeWindowId && !w.isMinimized)
+          {/* Task View Icon Button */}
+          <button 
+            aria-label="Task View"
+            onClick={playClick}
+            className="flex h-full w-10 items-center justify-center hover:bg-white/10 transition-colors shrink-0"
+          >
+            <svg viewBox="0 0 16 16" className="h-4 w-4 fill-white">
+              <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h11A1.5 1.5 0 0 1 15 2.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 13.5v-11zM2.5 2a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5h11a.5.5 0 0 0 .5-.5v-11a.5.5 0 0 0-.5-.5h-11z" />
+              <path d="M4 4h3v8H4V4zm5 0h3v8H9V4z" />
+            </svg>
+          </button>
 
-            return (
-              <TaskbarIconButton
-                key={app.id}
-                onClick={() => handlePinnedAppClick(app.id)}
-                label={app.title}
-                isActive={isActive}
-                hasIndicator={hasOpenWindows}
-                dataWindowId={getWindowIdForApp(app.id)}
-              >
-                <img src={app.icon} alt={app.title} className="h-[20px] w-[20px] object-contain" />
-              </TaskbarIconButton>
-            )
-          })}
-        </div>
-
-        <div className="flex items-center h-full flex-1 justify-center gap-0.5" suppressHydrationWarning>
-          {windows
-            .filter((win) => !pinnedApps.some((p) => p.id === win.appId))
-            .map((win) => {
-              const isActive = activeWindowId === win.id && !win.isMinimized
+          {/* Pinned & Active App Icons */}
+          <div className="flex h-full items-center overflow-x-auto">
+            {pinnedApps.map((app) => {
+              const appWindows = windows.filter((w) => w.appId === app.id)
+              const hasOpenWindows = appWindows.length > 0
+              const isActive = appWindows.some((w) => w.id === activeWindowId && !w.isMinimized)
 
               return (
                 <TaskbarIconButton
-                  key={win.id}
-                  onClick={() => handleTaskbarItemClick(win.id, win.isMinimized)}
-                  label={win.title}
+                  key={app.id}
+                  onClick={() => handlePinnedAppClick(app.id)}
+                  label={app.title}
                   isActive={isActive}
-                  hasIndicator={true}
-                  dataWindowId={win.id}
+                  hasIndicator={hasOpenWindows}
+                  dataWindowId={getWindowIdForApp(app.id)}
                 >
-                  <img src={win.icon} alt={win.title} className="h-[20px] w-[20px] object-contain" />
+                  <img src={app.icon || "/placeholder.svg"} alt={app.title} className="h-5 w-5 object-contain" />
                 </TaskbarIconButton>
               )
             })}
+
+            {/* Unpinned active windows */}
+            {windows
+              .filter((win) => !pinnedApps.some((p) => p.id === win.appId))
+              .map((win) => {
+                const isActive = activeWindowId === win.id && !win.isMinimized
+
+                return (
+                  <TaskbarIconButton
+                    key={win.id}
+                    onClick={() => handleTaskbarItemClick(win.id, win.isMinimized)}
+                    label={win.title}
+                    isActive={isActive}
+                    hasIndicator={true}
+                    dataWindowId={win.id}
+                  >
+                    <img src={win.icon || "/placeholder.svg"} alt={win.title} className="h-5 w-5 object-contain" />
+                  </TaskbarIconButton>
+                )
+              })}
+          </div>
         </div>
 
-        {/* Right section: System tray */}
-        <div className="h-full" suppressHydrationWarning>
-          <SystemTray />
+        {/* Right Section: Custom System Tray matching reference image */}
+        <div className="flex items-center h-full shrink-0 gap-0.5 px-1" suppressHydrationWarning>
+          
+          {/* Chevron */}
+          <button aria-label="Show hidden icons" className="h-full px-1.5 hover:bg-white/10 transition-colors flex items-center justify-center">
+            <ChevronUp className="h-3.5 w-3.5 text-white/90" />
+          </button>
+
+          {/* Wi-Fi Icon */}
+          <button aria-label="Wi-Fi" className="h-full px-1.5 hover:bg-white/10 transition-colors flex items-center justify-center">
+            <Wifi className="h-3.5 w-3.5 text-white/90" />
+          </button>
+
+          {/* Volume Icon */}
+          <button aria-label="Volume" className="h-full px-1.5 hover:bg-white/10 transition-colors flex items-center justify-center">
+            <Volume2 className="h-3.5 w-3.5 text-white/90" />
+          </button>
+
+          {/* Battery Icon */}
+          <button aria-label="Battery" className="h-full px-1.5 hover:bg-white/10 transition-colors flex items-center justify-center">
+            <Battery className="h-3.5 w-3.5 text-white/90" />
+          </button>
+
+          {/* Date & Time with seconds */}
+          <div className="h-full px-2 hover:bg-white/10 transition-colors flex items-center justify-center cursor-default">
+            <ClockWithSeconds />
+          </div>
+
+          {/* Peek / Show Desktop Sliver */}
+          <div 
+            title="Peek at desktop"
+            className="h-full w-[4px] border-l border-white/20 hover:bg-white/30 transition-colors cursor-pointer ml-1"
+          />
         </div>
+
       </div>
     </>
   )
