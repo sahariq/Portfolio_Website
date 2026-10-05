@@ -39,14 +39,14 @@
 }
 @import "tailwindcss";
 @import "tw-animate-css";
-/* Import Windows 11 design system tokens and utilities */
+/* Import Windows design system tokens and utilities */
 @import "../ui/tokens.css";
 @import "../ui/win.css";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Map shadcn tokens to Windows 11 design system */
+  /* Map shadcn tokens to Windows design system */
   --background: var(--win-bg-base);
   --foreground: var(--win-text-primary);
   --card: var(--win-surface-card);
@@ -83,7 +83,7 @@
 }
 
 .dark {
-  /* Dark mode inherits the same Windows 11 tokens */
+  /* Dark mode inherits the same Windows tokens */
   --background: var(--win-bg-base);
   --foreground: var(--win-text-primary);
   --card: var(--win-surface-card);
@@ -119,7 +119,7 @@
 }
 
 @theme inline {
-  /* Use Windows 11 font system */
+  /* Use Windows font system */
   --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "Cascadia Code", "Fira Code", "Consolas", monospace;
   --color-background: var(--background);
@@ -174,7 +174,7 @@
   }
 }
 
-/* Windows 11 fluent design scrollbar - moved to win.css but keeping global fallback */
+/* Windows fluent design scrollbar - moved to win.css but keeping global fallback */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -193,7 +193,7 @@
   background: rgba(255, 255, 255, 0.2);
 }
 
-/* Selection colors - Windows 11 accent blue */
+/* Selection colors - Windows accent blue */
 ::selection {
   background: rgba(96, 205, 255, 0.3);
 }

@@ -198,7 +198,7 @@ export const projects: Project[] = [
   },
   {
     id: "portfolio-os",
-    title: "Portfolio OS — Windows 11 Style",
+    title: "Portfolio OS — Windows Style",
     period: "Feb 2026",
     stack: ["Next.js", "React", "TypeScript", "Zustand", "Tailwind"],
     summary: "This site: a desktop-style portfolio with draggable windows, taskbar, start menu and built-in apps.",

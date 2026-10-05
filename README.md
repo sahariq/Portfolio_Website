@@ -1,9 +1,9 @@
 # Portfolio Website
 
-This is a Windows 11–inspired portfolio website built with Next.js, React, and TypeScript. It features a desktop-like interface, multiple app windows, and a modern design to showcase your projects, resume, and more.
+This is a Windows–inspired portfolio website built with Next.js, React, and TypeScript. It features a desktop-like interface, multiple app windows, and a modern design to showcase your projects, resume, and more.
 
 ## Features
-- Windows 11–style desktop UI
+- Windows–style desktop UI
 - Multiple app windows (About, Projects, Notepad, PDF Viewer, File Explorer, Terminal, etc.)
 - Resume PDF viewer and download
 - Project showcase with images and links

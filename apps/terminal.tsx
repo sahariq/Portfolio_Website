@@ -9,7 +9,7 @@ interface HistoryEntry {
 
 export function Terminal() {
   const [history, setHistory] = useState<HistoryEntry[]>([
-    { command: "", output: "Windows 11 Portfolio Terminal\nType 'help' for available commands.\n" },
+    { command: "", output: "Welcome to my terminal!\nType 'help' for available commands.\n" },
   ])
   const [currentCommand, setCurrentCommand] = useState("")
   const [commandHistory, setCommandHistory] = useState<string[]>([])
@@ -55,7 +55,7 @@ export function Terminal() {
         break
       case "about":
         output = `Portfolio OS v1.0
-A Windows 11-style portfolio built with Next.js and React.
+A Windows-style portfolio built with Next.js and React.
 Developed with TypeScript and Tailwind CSS.`
         break
       default:

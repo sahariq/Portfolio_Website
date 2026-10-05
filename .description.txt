@@ -1,1 +1,1 @@
-Windows 11–style portfolio with desktop apps, built in Next.js/React.
+Windows–style portfolio with desktop apps, built in Next.js/React.

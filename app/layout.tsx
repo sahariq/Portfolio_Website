@@ -10,8 +10,8 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
 
 
 export const metadata: Metadata = {
-  title: "Portfolio OS - Windows 11 Style",
-  description: "A Windows 11 style portfolio web app built with Next.js and React",
+  title: "Portfolio OS - Windows Style",
+  description: "A Windows style portfolio web app built with Next.js and React",
   generator: "v0.app",
 }
 

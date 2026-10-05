@@ -1,5 +1,5 @@
 /*
- * Windows 11 Dark UI Design System - Tokens
+ * Windows Dark UI Design System - Tokens
  * All design tokens for the OS-like portfolio
  */
 
@@ -39,7 +39,7 @@
   /* ================================
      COLOR TOKENS - Accents
      ================================ */
-  --win-accent-primary: #60cdff; /* Windows 11 blue accent */
+  --win-accent-primary: #60cdff; /* Windows blue accent */
   --win-accent-hover: #7fd7ff; /* Accent hover state */
   --win-accent-pressed: #4fc3ff; /* Accent pressed state */
   --win-accent-subtle: rgba(96, 205, 255, 0.12); /* Subtle accent background */

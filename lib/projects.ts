@@ -1,4 +1,4 @@
-// Project data for the Windows 11–style Projects app
+// Project data for the Windows–style Projects app
 export interface Project {
   id: string
   title: string

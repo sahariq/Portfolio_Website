@@ -9,9 +9,9 @@ import { StartMenu, type StartMenuRef } from "./start-menu"
 import { pinnedApps, apps } from "@/lib/apps"
 import { useStartMenu } from "@/hooks/use-start-menu"
 import { cn } from "@/lib/utils"
-import { Search, ChevronUp, Wifi, Volume2, Battery } from "lucide-react"
+import { Search, ChevronUp, Wifi, Volume2, Battery, MessageSquare } from "lucide-react"
 
-function ClockWithSeconds() {
+function ClockStandard() {
   const [time, setTime] = useState<Date | null>(null)
 
   useEffect(() => {
@@ -25,14 +25,13 @@ function ClockWithSeconds() {
   const timeString = time.toLocaleTimeString([], {
     hour: "numeric",
     minute: "2-digit",
-    second: "2-digit",
     hour12: true,
   })
 
   const dateString = `${time.getMonth() + 1}/${time.getDate()}/${time.getFullYear()}`
 
   return (
-    <div className="flex flex-col items-center justify-center text-[11px] leading-tight text-white/90 font-sans tracking-tight">
+    <div className="flex flex-col items-center justify-center text-[11px] leading-tight text-white/90 font-sans tracking-tight select-none">
       <span>{timeString}</span>
       <span>{dateString}</span>
     </div>
@@ -142,13 +141,13 @@ export function Taskbar() {
 
       <div 
         data-taskbar 
-        className="fixed bottom-0 left-0 right-0 h-10 bg-[#0f172a]/90 backdrop-blur-md border-t border-white/5 flex items-center justify-between z-[9999] select-none text-white text-xs"
+        className="fixed bottom-0 left-0 right-0 h-10 bg-[#10141d] border-t border-white/5 flex items-center justify-between z-[9999] select-none text-white text-xs"
         suppressHydrationWarning
       >
-        {/* Left section: Start + White Search + Cortana + Task View + App icons */}
+        {/* Left Section: Start + Search + Cortana + Task View + Apps */}
         <div className="flex items-center h-full flex-1 min-w-0" suppressHydrationWarning>
           
-          {/* Windows Start button */}
+          {/* Windows Start Button */}
           <button
             data-start-button
             onClick={() => {
@@ -157,7 +156,7 @@ export function Taskbar() {
             }}
             className={cn(
               "flex h-full w-12 items-center justify-center transition-colors hover:bg-white/10 active:bg-white/20 shrink-0",
-              startMenuOpen && "bg-white/15"
+              startMenuOpen && "bg-[#0078d7]"
             )}
             aria-label="Start"
           >
@@ -168,8 +167,8 @@ export function Taskbar() {
             />
           </button>
 
-          {/* Windows 10 White Search Input */}
-          <div className="hidden sm:flex items-center h-full w-64 bg-white text-slate-800 px-3 gap-2 shrink-0">
+          {/* Windows 10 White Search Input Box */}
+          <div className="hidden sm:flex items-center h-full w-[240px] bg-white text-slate-800 px-3 gap-2 shrink-0">
             <Search className="h-4 w-4 text-slate-500 shrink-0" />
             <input
               type="text"
@@ -182,7 +181,7 @@ export function Taskbar() {
                   }, 50)
                 }
               }}
-              className="bg-transparent border-none outline-none text-xs text-slate-900 placeholder-slate-500 w-full font-normal"
+              className="bg-transparent border-none outline-none text-xs text-slate-800 placeholder-slate-500 w-full font-normal"
             />
           </div>
 
@@ -211,7 +210,7 @@ export function Taskbar() {
             </svg>
           </button>
 
-          {/* Pinned & Active App Icons */}
+          {/* App Icons Container */}
           <div className="flex h-full items-center overflow-x-auto">
             {pinnedApps.map((app) => {
               const appWindows = windows.filter((w) => w.appId === app.id)
@@ -232,7 +231,6 @@ export function Taskbar() {
               )
             })}
 
-            {/* Unpinned active windows */}
             {windows
               .filter((win) => !pinnedApps.some((p) => p.id === win.appId))
               .map((win) => {
@@ -254,38 +252,39 @@ export function Taskbar() {
           </div>
         </div>
 
-        {/* Right Section: Custom System Tray matching reference image */}
+        {/* Right Section: System Tray */}
         <div className="flex items-center h-full shrink-0 gap-0.5 px-1" suppressHydrationWarning>
           
-          {/* Chevron */}
           <button aria-label="Show hidden icons" className="h-full px-1.5 hover:bg-white/10 transition-colors flex items-center justify-center">
             <ChevronUp className="h-3.5 w-3.5 text-white/90" />
           </button>
 
-          {/* Wi-Fi Icon */}
           <button aria-label="Wi-Fi" className="h-full px-1.5 hover:bg-white/10 transition-colors flex items-center justify-center">
             <Wifi className="h-3.5 w-3.5 text-white/90" />
           </button>
 
-          {/* Volume Icon */}
           <button aria-label="Volume" className="h-full px-1.5 hover:bg-white/10 transition-colors flex items-center justify-center">
             <Volume2 className="h-3.5 w-3.5 text-white/90" />
           </button>
 
-          {/* Battery Icon */}
           <button aria-label="Battery" className="h-full px-1.5 hover:bg-white/10 transition-colors flex items-center justify-center">
             <Battery className="h-3.5 w-3.5 text-white/90" />
           </button>
 
-          {/* Date & Time with seconds */}
+          {/* Clock */}
           <div className="h-full px-2 hover:bg-white/10 transition-colors flex items-center justify-center cursor-default">
-            <ClockWithSeconds />
+            <ClockStandard />
           </div>
 
-          {/* Peek / Show Desktop Sliver */}
+          {/* Action Center / Notifications */}
+          <button aria-label="Action Center" className="h-full px-2 hover:bg-white/10 transition-colors flex items-center justify-center">
+            <MessageSquare className="h-3.5 w-3.5 text-white/90" />
+          </button>
+
+          {/* Show Desktop Sliver */}
           <div 
             title="Peek at desktop"
-            className="h-full w-[4px] border-l border-white/20 hover:bg-white/30 transition-colors cursor-pointer ml-1"
+            className="h-full w-[4px] border-l border-white/20 hover:bg-white/30 transition-colors cursor-pointer ml-0.5"
           />
         </div>
 

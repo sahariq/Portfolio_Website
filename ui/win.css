@@ -1,6 +1,6 @@
 /*
- * Windows 11 Dark UI - Utility Classes
- * Apply consistent Windows 11 aesthetics across all components
+ * Windows Dark UI - Utility Classes
+ * Apply consistent Windows aesthetics across all components
  */
 
 /* ================================
@@ -112,7 +112,7 @@
    FOCUS RING UTILITIES
    ================================ */
 
-/* Standard focus ring - Windows 11 style */
+/* Standard focus ring - Windows style */
 .win-focus-ring:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--win-accent-subtle);
@@ -259,7 +259,7 @@
    SCROLLBAR STYLING
    ================================ */
 
-/* Windows 11 style scrollbar */
+/* Windows style scrollbar */
 .win-scrollbar::-webkit-scrollbar {
   width: 8px;
   height: 8px;

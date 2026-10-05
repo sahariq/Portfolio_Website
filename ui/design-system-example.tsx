@@ -1,5 +1,5 @@
 /**
- * Windows 11 Design System - Usage Examples
+ * Windows Design System - Usage Examples
  * This file demonstrates how to use the design tokens and utility classes
  */
 
