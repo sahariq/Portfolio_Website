@@ -1,7 +1,0 @@
-{
-  "rewrites": [
-    { "source": "/api/:path*", "destination": "/app/api/:path*" }
-  ],
-  "redirects": [],
-  "headers": []
-}
