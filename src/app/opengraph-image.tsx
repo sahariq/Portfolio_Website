@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og"
-import { profile } from "@/lib/profile"
+import { profile } from "@/content/profile"
 
 // Link preview image for LinkedIn, Slack, X, etc. Next.js wires this into
 // og:image and twitter:image automatically.

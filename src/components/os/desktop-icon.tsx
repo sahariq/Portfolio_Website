@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from "react"
 import { useWindowStore } from "@/store/window-store"
-import { apps } from "@/lib/apps"
+import { apps } from "@/apps/registry"
 import type { DesktopIconData } from "@/types/os"
 import { cn } from "@/lib/utils"
 

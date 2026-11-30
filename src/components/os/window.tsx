@@ -4,7 +4,7 @@ import { memo, useCallback, useEffect, useState, type CSSProperties } from "reac
 import { Minus, Square, X, Copy } from "lucide-react"
 import { useWindowStore } from "@/store/window-store"
 import { useSettingsStore } from "@/store/settings-store"
-import { useSystemSounds } from "@/hooks/use-system-sounds"
+import { useSystemSounds } from "@/components/os/hooks/use-system-sounds"
 import { useIsMobile } from "@/hooks/use-mobile"
 import {
   TASKBAR_HEIGHT,
@@ -12,7 +12,7 @@ import {
   useWindowInteractions,
   type ResizeEdge,
   type SnapEdge,
-} from "@/hooks/use-window-interactions"
+} from "@/components/os/hooks/use-window-interactions"
 import { AppRenderer } from "@/apps/app-renderer"
 import { AppErrorBoundary } from "./app-error-boundary"
 import { cn } from "@/lib/utils"

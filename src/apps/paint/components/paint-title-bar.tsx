@@ -1,7 +1,7 @@
 "use client"
 
 import { Minus, Maximize2, X } from "lucide-react"
-import { usePaint } from "@/contexts/paint-context"
+import { usePaint } from "@/apps/paint/paint-context"
 
 export function PaintTitleBar() {
   const { canvasTitle } = usePaint()

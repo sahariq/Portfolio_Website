@@ -1,8 +1,8 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef } from "react"
-import { usePaint } from "@/contexts/paint-context"
-import { useDraw } from "@/hooks/use-draw"
+import { usePaint } from "@/apps/paint/paint-context"
+import { useDraw } from "@/apps/paint/use-draw"
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))

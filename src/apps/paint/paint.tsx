@@ -1,11 +1,11 @@
 "use client"
 
 import { useEffect } from "react"
-import { PaintProvider, usePaint } from "@/contexts/paint-context"
-import { PaintMenuBar } from "@/components/paint/paint-menu-bar"
-import { PaintToolbar } from "@/components/paint/paint-toolbar"
-import { PaintCanvas } from "@/components/paint/paint-canvas"
-import { PaintStatusBar } from "@/components/paint/paint-status-bar"
+import { PaintProvider, usePaint } from "@/apps/paint/paint-context"
+import { PaintMenuBar } from "@/apps/paint/components/paint-menu-bar"
+import { PaintToolbar } from "@/apps/paint/components/paint-toolbar"
+import { PaintCanvas } from "@/apps/paint/components/paint-canvas"
+import { PaintStatusBar } from "@/apps/paint/components/paint-status-bar"
 
 function PaintContent() {
   const { setCurrentTool, undo, redo } = usePaint()

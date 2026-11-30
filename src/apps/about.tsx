@@ -3,8 +3,8 @@
 import Image from "next/image"
 import { Github, Linkedin, Mail, Code, FileText, Coffee } from "lucide-react"
 import { useWindowStore } from "@/store/window-store"
-import { apps } from "@/lib/apps"
-import { profile, skills } from "@/lib/profile"
+import { apps } from "@/apps/registry"
+import { profile, skills } from "@/content/profile"
 
 const linkClass =
   "flex items-center gap-3 p-3 bg-[#2d2d2d] rounded-lg border border-[#3d3d3d] hover:bg-[#353535] transition-colors"
@@ -18,7 +18,7 @@ export function About() {
         {/* Profile */}
         <div className="text-center mb-8">
           <div className="w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden bg-gradient-to-br from-[#0078d4] to-[#00a2ed] flex items-center justify-center">
-            <Image src="/pfp.jpeg" alt={`${profile.name} profile`} width={96} height={96} className="w-full h-full object-cover" />
+            <Image src="/images/profile.jpeg" alt={`${profile.name} profile`} width={96} height={96} className="w-full h-full object-cover" />
           </div>
           <h1 className="text-2xl font-light text-white/90 mb-1">{profile.name}</h1>
           <p className="text-white/60">{profile.headline}</p>

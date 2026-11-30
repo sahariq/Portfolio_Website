@@ -1,6 +1,6 @@
 "use client"
 
-import { usePaint } from "@/contexts/paint-context"
+import { usePaint } from "@/apps/paint/paint-context"
 
 export function PaintStatusBar() {
   const { cursorPos, canvasSize, zoom } = usePaint()

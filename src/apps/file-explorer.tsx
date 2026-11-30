@@ -4,7 +4,7 @@ import type React from "react"
 
 import { useState, useRef, useEffect, useMemo } from "react"
 import { useWindowStore } from "@/store/window-store"
-import { apps } from "@/lib/apps"
+import { apps } from "@/apps/registry"
 import {
   ChevronLeft,
   ChevronRight,

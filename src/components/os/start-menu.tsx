@@ -13,7 +13,7 @@ import {
   Sun,
 } from "lucide-react"
 import { useWindowStore } from "@/store/window-store"
-import { apps } from "@/lib/apps"
+import { apps } from "@/apps/registry"
 
 export interface StartMenuRef {
   focusSearch: () => void
@@ -31,38 +31,38 @@ interface StartMenuProps {
 //   public/folder.png, public/Photos.ico, public/terminal.png, public/chrome.png
 const startMenuData = {
   recentlyAdded: [
-    { id: "calculator", name: "Calculator", tileBg: "bg-[#0078d7]", iconSrc: "/icons/calculator.png" },
+    { id: "calculator", name: "Calculator", tileBg: "bg-[#0078d7]", iconSrc: "/icons/apps/calculator.png" },
   ],
   mostUsed: [
-    { id: "file-explorer", name: "File Explorer", tileBg: "bg-[#0078d7]", iconSrc: "/folder.png" },
-    { id: "settings", name: "Settings", tileBg: "bg-[#0078d7]", iconSrc: "/icons/Settings.ico" },
-    { id: "photos", name: "Photos", tileBg: "bg-[#d13438]", iconSrc: "/Photos.ico" },
+    { id: "file-explorer", name: "File Explorer", tileBg: "bg-[#0078d7]", iconSrc: "/icons/system/folder.png" },
+    { id: "settings", name: "Settings", tileBg: "bg-[#0078d7]", iconSrc: "/icons/system/settings.ico" },
+    { id: "photos", name: "Photos", tileBg: "bg-[#d13438]", iconSrc: "/icons/system/photos.ico" },
   ],
   alphabetical: [
     {
       title: "C",
       items: [
-        { id: "calculator", name: "Calculator", tileBg: "bg-[#0078d7]", iconSrc: "/icons/calculator.png" },
-        { id: "calendar", name: "Calendar", tileBg: "bg-[#0078d7]", iconSrc: "/icons/calendar.png" },
-        { id: "cmd", name: "Command Prompt", tileBg: "bg-[#1e1e1e]", iconSrc: "/terminal.png" },
+        { id: "calculator", name: "Calculator", tileBg: "bg-[#0078d7]", iconSrc: "/icons/apps/calculator.png" },
+        { id: "calendar", name: "Calendar", tileBg: "bg-[#0078d7]", iconSrc: "/icons/apps/calendar.png" },
+        { id: "cmd", name: "Command Prompt", tileBg: "bg-[#1e1e1e]", iconSrc: "/icons/apps/terminal.png" },
       ],
     },
     {
       title: "F",
       items: [
-        { id: "file-explorer", name: "File Explorer", tileBg: "bg-[#0078d7]", iconSrc: "/folder.png" },
+        { id: "file-explorer", name: "File Explorer", tileBg: "bg-[#0078d7]", iconSrc: "/icons/system/folder.png" },
       ],
     },
     {
       title: "P",
       items: [
-        { id: "photos", name: "Photos", tileBg: "bg-[#d13438]", iconSrc: "/Photos.ico" },
+        { id: "photos", name: "Photos", tileBg: "bg-[#d13438]", iconSrc: "/icons/system/photos.ico" },
       ],
     },
     {
       title: "S",
       items: [
-        { id: "settings", name: "Settings", tileBg: "bg-[#0078d7]", iconSrc: "/icons/Settings.ico" },
+        { id: "settings", name: "Settings", tileBg: "bg-[#0078d7]", iconSrc: "/icons/system/settings.ico" },
       ],
     },
   ],
@@ -213,7 +213,7 @@ export const StartMenu = forwardRef<StartMenuRef, StartMenuProps>(function Start
                 onClick={() => handleOpenApp("file-explorer")}
                 className="flex h-10 w-full items-center gap-4 rounded-xs px-2.5 hover:bg-white/10 text-white/80 hover:text-white"
               >
-                <img src="/folder.png" alt="" className="h-4 w-4 shrink-0 object-contain" />
+                <img src="/icons/system/folder.png" alt="" className="h-4 w-4 shrink-0 object-contain" />
                 {sidebarHovered && <span className="text-xs truncate">File Explorer</span>}
               </button>
 
@@ -221,7 +221,7 @@ export const StartMenu = forwardRef<StartMenuRef, StartMenuProps>(function Start
                 onClick={() => handleOpenApp("photos")}
                 className="flex h-10 w-full items-center gap-4 rounded-xs px-2.5 hover:bg-white/10 text-white/80 hover:text-white"
               >
-                <img src="/Photos.ico" alt="" className="h-4 w-4 shrink-0 object-contain" />
+                <img src="/icons/system/photos.ico" alt="" className="h-4 w-4 shrink-0 object-contain" />
                 {sidebarHovered && <span className="text-xs truncate">Pictures</span>}
               </button>
 
@@ -229,7 +229,7 @@ export const StartMenu = forwardRef<StartMenuRef, StartMenuProps>(function Start
                 onClick={() => handleOpenApp("settings")}
                 className="flex h-10 w-full items-center gap-4 rounded-xs px-2.5 hover:bg-white/10 text-white/80 hover:text-white"
               >
-                <img src="/icons/Settings.ico" alt="" className="h-4 w-4 shrink-0 object-contain" />
+                <img src="/icons/system/settings.ico" alt="" className="h-4 w-4 shrink-0 object-contain" />
                 {sidebarHovered && <span className="text-xs truncate">Settings</span>}
               </button>
             </div>
@@ -279,7 +279,7 @@ export const StartMenu = forwardRef<StartMenuRef, StartMenuProps>(function Start
 
               {/* Tile: Google Chrome */}
               <div onClick={() => handleOpenApp("browser")} className="bg-[#0078d7] p-2 flex flex-col items-center justify-center hover:outline hover:outline-2 hover:outline-white/60 cursor-pointer relative transition-all">
-                <img src="/chrome.png" alt="Chrome" className="h-8 w-8 object-contain mb-1" />
+                <img src="/icons/apps/browser.png" alt="Chrome" className="h-8 w-8 object-contain mb-1" />
                 <span className="absolute bottom-1.5 left-2 text-[10px] text-white/90">Google Chrome</span>
               </div>
 

@@ -4,7 +4,7 @@ import type { Metadata, Viewport } from "next"
 import { Inter } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
-import { profile } from "@/lib/profile"
+import { profile } from "@/content/profile"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
 

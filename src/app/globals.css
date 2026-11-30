@@ -40,8 +40,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 /* Import Windows design system tokens and utilities */
-@import "../ui/tokens.css";
-@import "../ui/win.css";
+@import "../styles/tokens.css";
+@import "../styles/win.css";
 
 @custom-variant dark (&:is(.dark *));
 

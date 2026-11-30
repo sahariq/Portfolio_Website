@@ -2,8 +2,8 @@
 
 import { useState, useRef, useEffect, type KeyboardEvent } from "react"
 import { useWindowStore } from "@/store/window-store"
-import { apps } from "@/lib/apps"
-import { profile, skills, experience, projects, education, certifications } from "@/lib/profile"
+import { apps } from "@/apps/registry"
+import { profile, skills, experience, projects, education, certifications } from "@/content/profile"
 
 interface HistoryEntry {
   command: string

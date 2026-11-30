@@ -3,9 +3,9 @@
 import Image from "next/image"
 import { useEffect, useState } from "react"
 import { X } from "lucide-react"
-import { projects } from "@/lib/profile"
+import { projects } from "@/content/profile"
 
-const FALLBACK_ICON = "/folder.png"
+const FALLBACK_ICON = "/icons/system/folder.png"
 const MAX_TAGS_ON_CARD = 4
 
 // Featured projects first, otherwise keep the order from profile.ts

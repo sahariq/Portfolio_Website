@@ -3,8 +3,8 @@
 import type { ReactNode } from "react"
 import dynamic from "next/dynamic"
 import type { WindowPayload } from "@/types/os"
-import { apps } from "@/lib/apps"
-import { SettingsErrorBoundary } from "./settings-error-boundary"
+import { apps } from "@/apps/registry"
+import { SettingsErrorBoundary } from "./settings/settings-error-boundary"
 
 const FileExplorer = dynamic(() => import("./file-explorer").then((m) => m.FileExplorer), { ssr: false })
 const Notepad = dynamic(() => import("./notepad").then((m) => m.Notepad), { ssr: false })
@@ -29,7 +29,7 @@ const renderExplorer = ({ appId, payload }: RenderContext) => (
   <FileExplorer appId={appId} payload={payload} />
 )
 
-// One entry per app. To add an app: add it to lib/apps.ts, then add a line here.
+// One entry per app. To add an app: add it to apps/registry.ts, then add a line here.
 const registry: Record<string, (ctx: RenderContext) => ReactNode> = {
   "file-explorer": renderExplorer,
   "my-computer": renderExplorer,

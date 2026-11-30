@@ -2,12 +2,12 @@
 
 import Image from "next/image"
 import { Github, Linkedin, Mail, FileText, MapPin, Monitor, ExternalLink, Award, GraduationCap } from "lucide-react"
-import { profile, skills, experience, projects, education, certifications } from "@/lib/profile"
+import { profile, skills, experience, projects, education, certifications } from "@/content/profile"
 
 // Single-column portfolio for phones and small tablets.
 // Reads everything from lib/profile.ts so it never drifts from the desktop version.
 
-const FALLBACK_ICON = "/folder.png"
+const FALLBACK_ICON = "/icons/system/folder.png"
 const sortedProjects = [...projects].sort((a, b) => Number(!!b.featured) - Number(!!a.featured))
 
 const NAV = [
@@ -31,7 +31,7 @@ export function MobileHome({ onOpenDesktop }: { onOpenDesktop: () => void }) {
       {/* Header */}
       <header className="bg-gradient-to-b from-[#0b2a44] to-[#1a1a1a] px-5 pb-6 pt-10 text-center">
         <Image
-          src="/pfp.jpeg"
+          src="/images/profile.jpeg"
           alt={`${profile.name} profile photo`}
           width={96}
           height={96}

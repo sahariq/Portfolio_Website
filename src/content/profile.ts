@@ -110,6 +110,8 @@ export const experience: Experience[] = [
 export const projects: Project[] = [
   {
     id: "aegis",
+    icon: "/icons/projects/security.png",
+    github: "https://github.com/sahariq/Aegis",
     title: "Aegis — AI-Driven Threat Detection & Security Advisory Platform",
     period: "Jun 2025 – May 2026",
     stack: ["Python", "FastAPI", "TensorFlow", "PyTorch", "XGBoost", "CNN-LSTM", "SHAP", "LIME", "Docker", "LangChain", "RAG", "React"],
@@ -152,6 +154,8 @@ export const projects: Project[] = [
   },
   {
     id: "e2ee-messaging",
+    icon: "/icons/projects/message.png",
+    github: "https://github.com/sahariq/Secure-End-to-End-Encrypted-Messaging-File-Sharing-System",
     title: "Secure End-to-End Encrypted Messaging & File Sharing",
     period: "Dec 2025",
     stack: ["React", "Web Crypto API", "Node.js", "Express", "MongoDB", "IndexedDB"],
@@ -173,6 +177,7 @@ export const projects: Project[] = [
   },
   {
     id: "disaster-agent",
+    icon: "/icons/projects/disaster.png",
     title: "AI Agent for Disaster Resource & Volunteer Allocation",
     period: "Sep 2025 – Dec 2025",
     stack: ["Python", "PuLP", "Scikit-learn", "Pandas", "GeoPandas", "Streamlit", "Flask"],
@@ -182,6 +187,8 @@ export const projects: Project[] = [
   },
   {
     id: "cinematch",
+    icon: "/icons/projects/movie.png",
+    github: "https://github.com/sahariq/movie_recommender",
     title: "CineMatch — AI Movie Recommendation Engine",
     period: "Apr 2025 – Apr 2026",
     stack: ["Python", "NLP", "Machine Learning", "Genetic Algorithms"],
@@ -190,6 +197,8 @@ export const projects: Project[] = [
   },
   {
     id: "xray-cnn",
+    icon: "/icons/projects/ai.png",
+    github: "https://github.com/sahariq/chest-xray-cnn",
     title: "Chest X-Ray CNN — Pneumonia Detection",
     period: "Apr 2026",
     stack: ["Python", "TensorFlow", "CNN", "Scikit-learn"],

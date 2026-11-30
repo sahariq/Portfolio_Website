@@ -1,8 +1,8 @@
 "use client"
 
 import { useWindowStore } from "@/store/window-store"
-import { useSystemSounds } from "@/hooks/use-system-sounds"
-import { desktopIcons } from "@/lib/apps"
+import { useSystemSounds } from "@/components/os/hooks/use-system-sounds"
+import { desktopIcons } from "@/apps/registry"
 import { DesktopIcon } from "./desktop-icon"
 import { Window } from "./window"
 import { Taskbar } from "./taskbar"
@@ -31,7 +31,7 @@ export function Desktop() {
     >
       {/* Desktop wallpaper - Image background - served from /public folder */}
       <img
-        src="/background.jpg"
+        src="/images/wallpaper.jpg"
         alt=""
         aria-hidden="true"
         draggable={false}

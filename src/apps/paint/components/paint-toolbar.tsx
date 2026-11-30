@@ -1,6 +1,6 @@
 "use client"
 
-import { usePaint } from "@/contexts/paint-context"
+import { usePaint } from "@/apps/paint/paint-context"
 
 const MIN_ZOOM = 25
 const MAX_ZOOM = 400

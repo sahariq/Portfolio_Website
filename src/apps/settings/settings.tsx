@@ -37,8 +37,8 @@ import { useSettingsStore } from "@/store/settings-store"
 import { useWindowStore } from "@/store/window-store"
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
 import { Switch } from "@/components/ui/switch"
-import { apps } from "@/lib/apps"
-import { profile, skills } from "@/lib/profile"
+import { apps } from "@/apps/registry"
+import { profile, skills } from "@/content/profile"
 
 type CategoryId = 
   | "system" 
@@ -170,7 +170,7 @@ function CategoryContent({ selected }: { selected: CategoryId }) {
         {/* Hero / Identity Card */}
         <div className="flex items-start gap-4 p-4 bg-white/5 border border-white/10 rounded-sm">
           <div className="w-16 h-16 rounded-full overflow-hidden border border-white/20 shrink-0 relative bg-gradient-to-br from-[#0078d4] to-[#00a2ed]">
-            <Image src="/pfp.jpeg" alt={profile.name} width={64} height={64} className="w-full h-full object-cover" />
+            <Image src="/images/profile.jpeg" alt={profile.name} width={64} height={64} className="w-full h-full object-cover" />
           </div>
           <div className="flex-1 min-w-0">
             <h2 className="text-base font-semibold text-white">{profile.name}</h2>
@@ -337,7 +337,7 @@ export function Settings() {
           <div className="flex items-center gap-5">
             <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-white/20 relative bg-[#2a2a2a] shrink-0 flex items-center justify-center">
               <Image 
-                src="/pfp.jpeg" 
+                src="/images/profile.jpeg" 
                 alt={profile.name} 
                 width={80} 
                 height={80} 

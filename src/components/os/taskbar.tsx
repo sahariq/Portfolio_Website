@@ -4,10 +4,10 @@ import type React from "react"
 
 import { useState, useRef, useEffect } from "react"
 import { useWindowStore } from "@/store/window-store"
-import { useSystemSounds } from "@/hooks/use-system-sounds"
+import { useSystemSounds } from "@/components/os/hooks/use-system-sounds"
 import { StartMenu, type StartMenuRef } from "./start-menu"
-import { pinnedApps, apps } from "@/lib/apps"
-import { useStartMenu } from "@/hooks/use-start-menu"
+import { pinnedApps, apps } from "@/apps/registry"
+import { useStartMenu } from "@/components/os/hooks/use-start-menu"
 import { cn } from "@/lib/utils"
 import { Search, ChevronUp, Wifi, Volume2, Battery, MessageSquare } from "lucide-react"
 
@@ -161,7 +161,7 @@ export function Taskbar() {
             aria-label="Start"
           >
             <img 
-              src="/windows-icon-white.png" 
+              src="/icons/system/windows-logo-white.png" 
               alt="Start" 
               className="h-4 w-4 object-contain" 
             />
@@ -192,7 +192,7 @@ export function Taskbar() {
             className="flex h-full w-10 items-center justify-center hover:bg-white/10 transition-colors shrink-0"
           >
             <img 
-              src="/cortana.png" 
+              src="/icons/system/cortana.png" 
               alt="Cortana" 
               className="h-4 w-4 object-contain" 
             />
@@ -226,7 +226,7 @@ export function Taskbar() {
                   hasIndicator={hasOpenWindows}
                   dataWindowId={getWindowIdForApp(app.id)}
                 >
-                  <img src={app.icon || "/placeholder.svg"} alt={app.title} className="h-5 w-5 object-contain" />
+                  <img src={app.icon || "/icons/system/placeholder.svg"} alt={app.title} className="h-5 w-5 object-contain" />
                 </TaskbarIconButton>
               )
             })}
@@ -245,7 +245,7 @@ export function Taskbar() {
                     hasIndicator={true}
                     dataWindowId={win.id}
                   >
-                    <img src={win.icon || "/placeholder.svg"} alt={win.title} className="h-5 w-5 object-contain" />
+                    <img src={win.icon || "/icons/system/placeholder.svg"} alt={win.title} className="h-5 w-5 object-contain" />
                   </TaskbarIconButton>
                 )
               })}

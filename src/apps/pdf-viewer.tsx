@@ -1,7 +1,7 @@
 "use client"
 
 import { Download, ExternalLink } from "lucide-react"
-import { profile } from "@/lib/profile"
+import { profile } from "@/content/profile"
 import { useIsMobile } from "@/hooks/use-mobile"
 
 interface PDFViewerProps {

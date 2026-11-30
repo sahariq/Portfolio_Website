@@ -25,35 +25,66 @@ program, photo viewer and PDF viewer. On phones it switches to a fast single-col
 
 ## Architecture
 
+### Project structure
+
 ```
-app/
-  page.tsx                 → HomeShell: desktop UI on large screens, mobile page on small ones
-  opengraph-image.tsx      → generated link-preview image (next/og)
-  api/files/route.ts       → read-only, sandboxed directory listing for the File Explorer
-  api/browser/fetch/route.ts → server-side page fetcher for the Browser app's reader mode
-components/os/             → desktop, window chrome, taskbar, Start menu, system tray
-components/mobile/         → single-column mobile portfolio
-apps/                      → each desktop app (lazy-loaded with next/dynamic)
-store/window-store.ts      → window manager state
-lib/profile.ts             → single source of truth for all portfolio content
+src/
+├── app/                        Next.js routes only (App Router)
+│   ├── page.tsx                → HomeShell: desktop UI on large screens, mobile page on small ones
+│   ├── layout.tsx              → metadata, fonts, analytics
+│   ├── opengraph-image.tsx     → generated link-preview image
+│   └── api/
+│       ├── files/              → sandboxed, read-only directory listing for the File Explorer
+│       └── browser/fetch/      → server-side page fetcher for the Browser's reader mode
+├── apps/                       One module per desktop app
+│   ├── registry.ts             → app metadata (title, icon, default size)
+│   ├── app-renderer.tsx        → maps app id → lazily loaded component
+│   ├── paint/                  → multi-file apps get their own folder (components, context, hooks)
+│   ├── photo-viewer/
+│   ├── settings/
+│   └── terminal.tsx, browser.tsx, …   single-file apps
+├── components/
+│   ├── os/                     → desktop shell: windows, taskbar, Start menu (+ its private hooks)
+│   ├── mobile/                 → single-column mobile portfolio
+│   └── ui/                     → shadcn/ui primitives
+├── content/profile.ts          Single source of truth for bio, experience, projects, skills
+├── store/                      Zustand stores (windows, settings, file explorer)
+├── hooks/                      Hooks shared across features
+├── lib/                        Framework-agnostic utilities
+├── styles/                     Design tokens and Windows-style CSS
+└── types/                      Shared TypeScript types
+public/
+├── icons/{apps,system,projects}/
+├── images/                     wallpaper, profile photo
+└── files/                      contents of the virtual file system
+docs/                           project notes and roadmap
 ```
+
+**Conventions**
+
+- **Organize by feature, then by type.** Code used by only one feature lives inside that feature's
+  folder (for example, `apps/paint/use-draw.ts`). Top-level `hooks/`, `lib/` and `types/` are only for
+  code shared across features.
+- **`app/` holds routes only.** UI lives in `components/` and `apps/`, so the route tree stays easy to read.
+- **Assets use kebab-case names with no spaces.** Vercel runs on case-sensitive Linux, so a filename that
+  only works on Windows/macOS would 404 in production.
 
 ### Window manager
 
-All open windows live in one Zustand store (`store/window-store.ts`). Each window has position, size,
+All open windows live in one Zustand store (`src/store/window-store.ts`). Each window has position, size,
 z-index, and minimized/maximized/snapped state. Focus works by incrementing a global z-index counter.
 When a window closes or minimizes, focus moves to the topmost visible window. Drag, resize and
-edge-snapping (left/right half, top to maximize) are in `hooks/use-window-interactions.ts`. Drag data is
+edge-snapping (left/right half, top to maximize) are in `src/components/os/hooks/use-window-interactions.ts`. Drag data is
 kept in refs, so document listeners are attached once per drag instead of being re-created on every
 mouse move.
 
-Apps are registered in `lib/apps.ts` and rendered through `apps/app-renderer.tsx`. Each app is loaded
+Apps are registered in `src/apps/registry.ts` and rendered through `src/apps/app-renderer.tsx`. Each app is loaded
 with `next/dynamic`, so its code is fetched only when its window first opens, and runs inside an error
 boundary so one crashing app can't take down the whole desktop.
 
 ### Content is data
 
-Everything about me (bio, experience, projects, skills, education) is in `lib/profile.ts`. The About
+Everything about me (bio, experience, projects, skills, education) is in `src/content/profile.ts`. The About
 window, Projects app, Terminal commands, mobile page and link-preview image all read from that file, so
 they always show the same content.
 
@@ -92,6 +123,6 @@ Other scripts: `pnpm build`, `pnpm start`, `pnpm lint`.
 
 ## Updating content
 
-- Edit `lib/profile.ts` to change bio, experience, projects or skills. Every view updates automatically.
+- Edit `src/content/profile.ts` to change bio, experience, projects or skills. Every view updates automatically.
 - Replace `public/files/Documents/Resume.pdf` to update the resume.
 - Add files under `public/files/` to make them appear in the File Explorer.

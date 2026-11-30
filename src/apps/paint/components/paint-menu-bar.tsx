@@ -2,7 +2,7 @@
 
 import { ChevronDown } from "lucide-react"
 import { useState, useRef } from "react"
-import { usePaint } from "@/contexts/paint-context"
+import { usePaint } from "@/apps/paint/paint-context"
 
 type MenuSection = "file" | "edit" | "view" | null
 
