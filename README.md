@@ -92,9 +92,12 @@ they always show the same content.
 
 - **`/api/files`** lists directories under `public/files` only. Paths are normalized and resolved, then
   checked to stay inside that root, so `../` traversal and null bytes are rejected.
-- **`/api/browser/fetch`** fetches external pages for the Browser's reader mode. It allows only
-  `http`/`https`, resolves DNS and rejects loopback/private/link-local addresses, enforces a timeout and a
-  2 MB size cap, and only accepts `text/html`. Reader output is shown in a script-less sandboxed iframe.
+- **`/api/browser/fetch`** fetches external pages for the Browser's reader mode, with SSRF protection
+  (`safe-fetch.ts`). Destination checks use Node's `net.BlockList`, covering private, loopback,
+  link-local, CGNAT, NAT64 and IPv4-mapped IPv6 ranges. The check runs inside the socket's DNS lookup, so
+  the address that gets checked is the address that gets connected to, which closes DNS rebinding.
+  Redirects are followed manually and every hop is re-checked. Responses are limited to `text/html`,
+  12 seconds and 2 MB *after* decompression, and errors are mapped to safe status codes.
 
 ### Responsive strategy
 
