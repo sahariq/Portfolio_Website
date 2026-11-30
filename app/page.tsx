@@ -1,5 +1,5 @@
-import { Desktop } from "@/components/os/desktop"
+import { HomeShell } from "@/components/home-shell"
 
 export default function Home() {
-  return <Desktop />
+  return <HomeShell />
 }
