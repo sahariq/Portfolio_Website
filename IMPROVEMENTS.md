@@ -29,14 +29,14 @@ Status: `[x]` done · `[ ]` to do
 
 ## 3. Remove the signs that it started from a template
 
-- [ ] `app/layout.tsx`: change the title from "Portfolio OS - Windows Style" to
+- [x] `app/layout.tsx`: change the title from "Portfolio OS - Windows Style" to
   "Sahar Iqbal: Full Stack AI Engineer", write a real description, and remove `generator: "v0.app"`.
-- [ ] Add an Open Graph image and metadata so the link previews well on LinkedIn and Slack.
-- [ ] `package.json`: rename `"my-v0-project"`.
-- [ ] Rewrite the README for engineers who open the repo: screenshot/GIF, live link, an architecture section
+- [x] Add an Open Graph image and metadata so the link previews well on LinkedIn and Slack.
+- [x] `package.json`: rename `"my-v0-project"`.
+- [x] Rewrite the README for engineers who open the repo: screenshot/GIF, live link, an architecture section
   (Zustand window store, sandboxed `/api/files`, browser proxy) and trade-offs. Remove the template wording
   ("showcase **your** projects").
-- [ ] Wire the Terminal app (`apps/terminal.tsx`) to `profile.ts`, with commands like `experience`, `projects`,
+- [x] Wire the Terminal app (`apps/terminal.tsx`) to `profile.ts`, with commands like `experience`, `projects`,
   `skills`, `resume` and `contact` instead of generic hard-coded output.
 
 ## 4. Look like a professional engineer in the repo

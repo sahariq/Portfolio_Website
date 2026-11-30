@@ -1,16 +1,115 @@
 "use client"
 
 import { useState, useRef, useEffect, type KeyboardEvent } from "react"
+import { useWindowStore } from "@/store/window-store"
+import { apps } from "@/lib/apps"
+import { profile, skills, experience, projects, education, certifications } from "@/lib/profile"
 
 interface HistoryEntry {
   command: string
   output: string
 }
 
+const PROMPT_USER = "guest@sahar"
+
+const WELCOME = `${profile.name} | ${profile.headline}
+${profile.location}
+
+Type 'help' to see available commands, or try 'experience' or 'projects'.
+`
+
+const HELP = `Portfolio
+  about           Who I am
+  experience      Work history
+  projects        List projects
+  project <id>    Details for one project (e.g. 'project aegis')
+  skills          Technical skills by category
+  education       Degrees and certifications
+  contact         Email, LinkedIn and GitHub
+  resume          Open my resume
+
+System
+  open <app>      Open an app (about, projects, files, browser, paint, ...)
+  ls, pwd, whoami, date, echo <text>, clear, help`
+
+const pad = (s: string, n: number) => s + " ".repeat(Math.max(1, n - s.length))
+
+function formatExperience() {
+  return experience
+    .map(
+      (job) =>
+        `${job.role} @ ${job.company}\n  ${[job.period, job.location].filter(Boolean).join(" · ")}\n` +
+        job.bullets.map((b) => `  - ${b}`).join("\n"),
+    )
+    .join("\n\n")
+}
+
+function formatProjects() {
+  const width = Math.max(...projects.map((p) => p.id.length)) + 2
+  const rows = projects.map((p) => `  ${pad(p.id, width)}${p.featured ? "* " : "  "}${p.title}`)
+  return `${rows.join("\n")}\n\n* featured. Run 'project <id>' for details.`
+}
+
+function formatProject(id: string) {
+  const p = projects.find((x) => x.id === id)
+  if (!p) return `project: '${id}' not found. Run 'projects' to see available ids.`
+  const lines = [
+    p.title,
+    `  ${[p.org, p.period].filter(Boolean).join(" · ")}`,
+    "",
+    p.summary,
+    "",
+    ...p.highlights.map((h) => `  - ${h}`),
+    "",
+    `Stack: ${p.stack.join(", ")}`,
+  ]
+  if (p.github) lines.push(`Code:  ${p.github}`)
+  if (p.live) lines.push(`Live:  ${p.live}`)
+  return lines.join("\n")
+}
+
+function formatSkills() {
+  const width = Math.max(...Object.keys(skills).map((k) => k.length)) + 2
+  return Object.entries(skills)
+    .map(([cat, items]) => `${pad(cat, width)}${items.join(", ")}`)
+    .join("\n")
+}
+
+function formatEducation() {
+  const edu = education.map((e) => `${e.degree}\n  ${e.school} · ${e.period}`).join("\n")
+  const certs = certifications.map((c) => `  - ${c}`).join("\n")
+  return `${edu}\n\nCertifications\n${certs}`
+}
+
+const CONTACT = `Email     ${profile.email}
+LinkedIn  ${profile.links.linkedin}
+GitHub    ${profile.links.github}`
+
+// Friendly names for 'open <app>' that map to ids in lib/apps.ts
+const APP_ALIASES: Record<string, string> = {
+  files: "file-explorer",
+  explorer: "file-explorer",
+  pc: "my-computer",
+  chrome: "browser",
+  code: "monaco",
+  editor: "monaco",
+  resume: "pdf",
+}
+
+function Prompt() {
+  return (
+    <>
+      <span className="text-[#569cd6]">{PROMPT_USER}</span>
+      <span className="text-white/50">:</span>
+      <span className="text-[#dcdcaa]">~</span>
+      <span className="text-white/50">$</span>
+    </>
+  )
+}
+
 export function Terminal() {
-  const [history, setHistory] = useState<HistoryEntry[]>([
-    { command: "", output: "Welcome to my terminal!\nType 'help' for available commands.\n" },
-  ])
+  const openWindow = useWindowStore((s) => s.openWindow)
+  const [history, setHistory] = useState<HistoryEntry[]>([{ command: "", output: WELCOME }])
   const [currentCommand, setCurrentCommand] = useState("")
   const [commandHistory, setCommandHistory] = useState<string[]>([])
   const [historyIndex, setHistoryIndex] = useState(-1)
@@ -21,55 +120,93 @@ export function Terminal() {
     containerRef.current?.scrollTo(0, containerRef.current.scrollHeight)
   }, [history])
 
+  const openResume = () => openWindow(apps.pdf, { file: profile.resumeFile })
+
   const executeCommand = (cmd: string) => {
-    const trimmed = cmd.trim().toLowerCase()
+    const trimmed = cmd.trim()
+    const [name = "", ...args] = trimmed.split(/\s+/)
+    const command = name.toLowerCase()
+    const arg = args.join(" ").toLowerCase()
     let output = ""
 
-    switch (trimmed) {
+    switch (command) {
+      case "":
+        break
       case "help":
-        output = `Available commands:
-  help     - Show this help message
-  clear    - Clear the terminal
-  date     - Show current date and time
-  echo     - Echo a message
-  whoami   - Display current user
-  ls       - List directory contents
-  pwd      - Print working directory
-  about    - About this portfolio`
+        output = HELP
         break
       case "clear":
+      case "cls":
         setHistory([])
         setCurrentCommand("")
+        if (trimmed) setCommandHistory((prev) => [...prev, cmd])
         return
-      case "date":
-        output = new Date().toString()
+      case "about":
+        output = profile.aboutParagraphs.join("\n\n")
         break
+      case "experience":
+      case "work":
+        output = formatExperience()
+        break
+      case "projects":
+        output = formatProjects()
+        break
+      case "project":
+        output = arg ? formatProject(arg) : "usage: project <id>. Run 'projects' to see ids."
+        break
+      case "skills":
+        output = formatSkills()
+        break
+      case "education":
+        output = formatEducation()
+        break
+      case "contact":
+        output = CONTACT
+        break
+      case "resume":
+      case "cv":
+        openResume()
+        output = "Opening Resume.pdf..."
+        break
+      case "open": {
+        const id = APP_ALIASES[arg] ?? arg
+        if (!arg) {
+          output = "usage: open <app>"
+        } else if (id === "pdf") {
+          openResume()
+          output = "Opening Resume.pdf..."
+        } else if (apps[id]) {
+          openWindow(apps[id])
+          output = `Opening ${apps[id].title}...`
+        } else {
+          output = `open: unknown app '${arg}'. Try: ${Object.keys(apps).join(", ")}`
+        }
+        break
+      }
       case "whoami":
-        output = "guest@portfolio"
+        output = `guest (you're browsing ${profile.name}'s portfolio). Run 'about' for more.`
         break
       case "ls":
-        output = "Documents  Downloads  Pictures  Music  Videos  Projects"
+        output = "Documents  Pictures  Music  Projects"
         break
       case "pwd":
         output = "/home/guest"
         break
-      case "about":
-        output = `Portfolio OS v1.0
-A Windows-style portfolio built with Next.js and React.
-Developed with TypeScript and Tailwind CSS.`
+      case "date":
+        output = new Date().toString()
+        break
+      case "echo":
+        output = trimmed.slice(5)
+        break
+      case "sudo":
+        output = "guest is not in the sudoers file. Run 'contact' to get in touch instead."
         break
       default:
-        if (trimmed.startsWith("echo ")) {
-          output = cmd.slice(5)
-        } else if (trimmed === "") {
-          output = ""
-        } else {
-          output = `'${trimmed}' is not recognized as a command.`
-        }
+        output = `'${name}' is not recognized as a command. Type 'help' for a list of commands.`
     }
 
     setHistory((prev) => [...prev, { command: cmd, output }])
-    setCommandHistory((prev) => [...prev, cmd])
+    if (trimmed) setCommandHistory((prev) => [...prev, cmd])
     setHistoryIndex(-1)
     setCurrentCommand("")
   }
@@ -94,23 +231,23 @@ Developed with TypeScript and Tailwind CSS.`
         setHistoryIndex(-1)
         setCurrentCommand("")
       }
+    } else if (e.key === "l" && e.ctrlKey) {
+      e.preventDefault()
+      setHistory([])
     }
   }
 
   return (
     <div
       ref={containerRef}
-      className="h-full bg-[#0c0c0c] p-4 font-mono text-sm overflow-auto cursor-text"
+      className="h-full bg-[#0c0c0c] p-4 font-mono text-sm overflow-auto cursor-text select-text"
       onClick={() => inputRef.current?.focus()}
     >
       {history.map((entry, i) => (
         <div key={i} className="mb-1">
           {entry.command && (
             <div className="flex gap-2">
-              <span className="text-[#569cd6]">guest@portfolio</span>
-              <span className="text-white/50">:</span>
-              <span className="text-[#dcdcaa]">~</span>
-              <span className="text-white/50">$</span>
+              <Prompt />
               <span className="text-white/90">{entry.command}</span>
             </div>
           )}
@@ -120,10 +257,7 @@ Developed with TypeScript and Tailwind CSS.`
 
       {/* Current input line */}
       <div className="flex gap-2 items-center">
-        <span className="text-[#569cd6]">guest@portfolio</span>
-        <span className="text-white/50">:</span>
-        <span className="text-[#dcdcaa]">~</span>
-        <span className="text-white/50">$</span>
+        <Prompt />
         <input
           ref={inputRef}
           type="text"
@@ -131,6 +265,10 @@ Developed with TypeScript and Tailwind CSS.`
           onChange={(e) => setCurrentCommand(e.target.value)}
           onKeyDown={handleKeyDown}
           className="flex-1 bg-transparent text-white/90 focus:outline-none caret-white"
+          aria-label="Terminal input"
+          autoCapitalize="off"
+          autoComplete="off"
+          spellCheck={false}
           autoFocus
         />
       </div>

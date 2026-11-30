@@ -4,14 +4,46 @@ import type { Metadata, Viewport } from "next"
 import { Inter } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
+import { profile } from "@/lib/profile"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
 
 
+const title = `${profile.name} | ${profile.headline}`
+const description =
+  "Full Stack AI Engineer building production web apps and LLM/RAG systems with React, Vue, Next.js, Node.js, FastAPI and Python. Explore my projects, experience and resume in an interactive Windows-style desktop."
+
 export const metadata: Metadata = {
-  title: "Portfolio OS - Windows Style",
-  description: "A Windows style portfolio web app built with Next.js and React",
-  generator: "v0.app",
+  metadataBase: new URL(profile.links.portfolio),
+  title,
+  description,
+  authors: [{ name: profile.name, url: profile.links.linkedin }],
+  keywords: [
+    profile.name,
+    "Full Stack Engineer",
+    "AI Engineer",
+    "Software Engineer",
+    "React",
+    "Next.js",
+    "TypeScript",
+    "FastAPI",
+    "LLM",
+    "RAG",
+    "Portfolio",
+  ],
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: `${profile.name} Portfolio`,
+    title,
+    description,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
 }
 
 export const viewport: Viewport = {
