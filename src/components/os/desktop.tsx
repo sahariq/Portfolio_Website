@@ -56,6 +56,8 @@ export function Desktop() {
   const iconSize = useSettingsStore((s) => s.desktopIconSize)
   const showIcons = useSettingsStore((s) => s.showDesktopIcons)
   const sortBy = useSettingsStore((s) => s.desktopSortBy)
+  const brightness = useSettingsStore((s) => s.brightness)
+  const nightLight = useSettingsStore((s) => s.nightLight)
   const viewportHeight = useViewportHeight()
 
   const positioned = useMemo(
@@ -171,6 +173,14 @@ export function Desktop() {
       <Taskbar />
 
       <ContextMenu />
+
+      {/* Screen-wide effects from Quick Settings. They sit above everything but ignore the
+          pointer, so they tint the picture without getting in the way of clicks. */}
+      {nightLight && <div className="pointer-events-none fixed inset-0 z-[20000] bg-[#ff8a00] opacity-20 mix-blend-multiply" />}
+      {brightness < 100 && (
+        // Never fully black: at 0 the desktop is dim but still usable
+        <div className="pointer-events-none fixed inset-0 z-[20000] bg-black" style={{ opacity: (1 - brightness / 100) * 0.7 }} />
+      )}
     </div>
   )
 }

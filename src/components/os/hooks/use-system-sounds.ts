@@ -44,6 +44,10 @@ export function useSystemSounds() {
 
       const ctx = audioContextRef.current
       const sound = SOUNDS[type]
+      // Read at play time (not through the hook), so moving the volume slider doesn't
+      // re-create this callback and re-render everything that plays sounds
+      const volume = useSettingsStore.getState().volume / 100
+      if (volume === 0) return
 
       // Create oscillator for the tone
       const oscillator = ctx.createOscillator()
@@ -54,7 +58,7 @@ export function useSystemSounds() {
 
       // Soft attack and decay envelope
       gainNode.gain.setValueAtTime(0, ctx.currentTime)
-      gainNode.gain.linearRampToValueAtTime(sound.gain, ctx.currentTime + 0.01)
+      gainNode.gain.linearRampToValueAtTime(sound.gain * volume, ctx.currentTime + 0.01)
       gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + sound.duration / 1000)
 
       oscillator.connect(gainNode)
