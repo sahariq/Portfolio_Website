@@ -1,66 +1,12 @@
-// app/api/browser/fetch/route.ts
+// Reader-mode proxy for the Browser app. All network access goes through safeFetch,
+// which enforces the SSRF protections (see ./safe-fetch.ts).
 import { NextResponse } from "next/server"
-import dns from "node:dns/promises"
-import net from "node:net"
+import { ProxyError, safeFetch } from "./safe-fetch"
 
 export const runtime = "nodejs"
 
 const MAX_HTML_BYTES = 2_000_000 // 2MB, enough for most pages in a portfolio
 const FETCH_TIMEOUT_MS = 12_000
-
-function isPrivateIp(ip: string) {
-  // IPv6
-  if (ip.includes(":")) {
-    const normalized = ip.toLowerCase()
-    if (normalized === "::1") return true
-    // fc00::/7 (unique local), fe80::/10 (link-local)
-    if (normalized.startsWith("fc") || normalized.startsWith("fd")) return true
-    if (normalized.startsWith("fe8") || normalized.startsWith("fe9") || normalized.startsWith("fea") || normalized.startsWith("feb"))
-      return true
-    return false
-  }
-
-  // IPv4
-  const parts = ip.split(".").map((p) => Number(p))
-  if (parts.length !== 4 || parts.some((n) => Number.isNaN(n))) return true
-
-  const [a, b] = parts
-
-  if (a === 127) return true // loopback
-  if (a === 10) return true // 10/8
-  if (a === 169 && b === 254) return true // link-local
-  if (a === 192 && b === 168) return true // 192.168/16
-  if (a === 172 && b >= 16 && b <= 31) return true // 172.16/12
-  if (a === 0) return true
-
-  return false
-}
-
-async function assertSafeUrl(target: URL) {
-  if (!["http:", "https:"].includes(target.protocol)) {
-    throw new Error("Only http/https URLs are allowed.")
-  }
-
-  const hostname = target.hostname.toLowerCase()
-
-  // obvious localhost blocks
-  if (hostname === "localhost" || hostname.endsWith(".localhost")) throw new Error("Blocked host.")
-  if (hostname === "0.0.0.0") throw new Error("Blocked host.")
-
-  // If hostname is literal IP, validate directly
-  const ipType = net.isIP(hostname)
-  if (ipType) {
-    if (isPrivateIp(hostname)) throw new Error("Blocked IP.")
-    return
-  }
-
-  // Resolve DNS and block private ranges
-  const records = await dns.lookup(hostname, { all: true })
-  if (!records.length) throw new Error("DNS lookup failed.")
-  for (const r of records) {
-    if (isPrivateIp(r.address)) throw new Error("Blocked IP.")
-  }
-}
 
 function safeDecodeHtml(bytes: Uint8Array) {
   // Basic: assume UTF-8 (works for most modern sites)
@@ -192,76 +138,21 @@ function injectNavigationBridge(html: string) {
 
 export async function GET(req: Request) {
   try {
-    const { searchParams } = new URL(req.url)
-    const raw = searchParams.get("url")
+    const raw = new URL(req.url).searchParams.get("url")
     if (!raw) return NextResponse.json({ error: "Missing url" }, { status: 400 })
 
-    let target: URL
-    try {
-      target = new URL(raw)
-    } catch {
-      return NextResponse.json({ error: "Invalid URL" }, { status: 400 })
-    }
-
-    await assertSafeUrl(target)
-
-    const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
-
-    const res = await fetch(target.toString(), {
-      method: "GET",
-      redirect: "follow",
-      signal: controller.signal,
+    const { finalUrl, body } = await safeFetch(raw, {
+      maxBytes: MAX_HTML_BYTES,
+      timeoutMs: FETCH_TIMEOUT_MS,
       headers: {
         // Helps many sites return HTML
         "user-agent":
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122 Safari/537.36",
         accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
       },
-    }).finally(() => clearTimeout(timeout))
+    })
 
-    const finalUrl = res.url || target.toString()
-
-    const contentType = res.headers.get("content-type") || ""
-    if (!contentType.toLowerCase().includes("text/html")) {
-      return NextResponse.json(
-        { error: `Unsupported content-type: ${contentType}`, finalUrl },
-        { status: 415 }
-      )
-    }
-
-    // Limit size
-    const reader = res.body?.getReader()
-    if (!reader) {
-      return NextResponse.json({ error: "Empty response body", finalUrl }, { status: 502 })
-    }
-
-    let received = 0
-    const chunks: Uint8Array[] = []
-
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-      if (value) {
-        received += value.byteLength
-        if (received > MAX_HTML_BYTES) {
-          return NextResponse.json(
-            { error: "Page too large for Reader Mode", finalUrl },
-            { status: 413 }
-          )
-        }
-        chunks.push(value)
-      }
-    }
-
-    const merged = new Uint8Array(received)
-    let offset = 0
-    for (const c of chunks) {
-      merged.set(c, offset)
-      offset += c.byteLength
-    }
-
-    let html = safeDecodeHtml(merged)
+    let html = safeDecodeHtml(body)
 
     // Rewrite pipeline
     html = stripCspMeta(html)
@@ -276,7 +167,10 @@ export async function GET(req: Request) {
 
     return NextResponse.json({ title, html, finalUrl })
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error"
-    return NextResponse.json({ error: message }, { status: 500 })
+    if (err instanceof ProxyError) {
+      return NextResponse.json({ error: err.message }, { status: err.status })
+    }
+    console.error("browser/fetch failed", err)
+    return NextResponse.json({ error: "Unexpected error" }, { status: 500 })
   }
 }
