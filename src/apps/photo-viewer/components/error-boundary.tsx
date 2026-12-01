@@ -62,26 +62,26 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       const errorMessage = getErrorMessage(this.state.error)
 
       return (
-        <div className="w-full h-full flex items-center justify-center bg-[#1a1a1a] p-4">
-          <div className="max-w-md w-full bg-[#2a2a2a] border border-red-500/30 rounded-lg p-6">
+        <div className="w-full h-full flex items-center justify-center bg-solid-secondary p-4">
+          <div className="max-w-md w-full bg-solid-tertiary border border-red-500/30 rounded-overlay p-6">
             {/* Error icon */}
             <div className="flex items-center gap-3 mb-4">
-              <AlertCircle className="text-red-500 flex-shrink-0" size={24} />
-              <h2 className="text-lg font-semibold text-white">Error</h2>
+              <AlertCircle className="text-critical flex-shrink-0" size={24} />
+              <h2 className="text-lg font-semibold text-fg">Error</h2>
             </div>
 
             {/* Error message */}
-            <p className="text-sm text-white/80 mb-4">
+            <p className="text-sm text-fg-secondary mb-4">
               {errorMessage}
             </p>
 
             {/* Error details (in development) */}
             {process.env.NODE_ENV === "development" && (
               <details className="mb-4">
-                <summary className="text-xs text-white/60 cursor-pointer hover:text-white/80">
+                <summary className="text-xs text-fg-tertiary cursor-pointer hover:text-fg-secondary">
                   Error details
                 </summary>
-                <pre className="mt-2 text-xs bg-black/50 p-2 rounded overflow-auto max-h-32 text-white/60">
+                <pre className="mt-2 text-xs bg-black/50 p-2 rounded-control overflow-auto max-h-32 text-fg-tertiary">
                   {this.state.error.message}
                 </pre>
               </details>
@@ -91,14 +91,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <div className="flex gap-2">
               <button
                 onClick={this.handleReset}
-                className="flex-1 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors"
+                className="flex-1 px-4 py-2 rounded-control bg-brand hover:bg-brand-hover active:bg-brand-pressed text-on-brand text-sm font-medium transition-colors"
               >
                 Try Again
               </button>
               {this.state.isRecoverable && (
                 <button
                   onClick={() => window.location.reload()}
-                  className="flex-1 px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-medium transition-colors"
+                  className="flex-1 px-4 py-2 rounded-overlay bg-control hover:bg-control-hover border border-stroke-surface text-fg text-sm font-medium transition-colors"
                 >
                   Reload
                 </button>

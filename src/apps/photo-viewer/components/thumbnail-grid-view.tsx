@@ -206,9 +206,9 @@ function ThumbnailItem({
   return (
     <button
       onClick={() => onSelect(index)}
-      className={`relative flex-shrink-0 rounded-lg overflow-hidden transition-all ${
+      className={`relative flex-shrink-0 rounded-overlay overflow-hidden transition-all ${
         isSelected
-          ? "ring-2 ring-blue-500 shadow-lg"
+          ? "ring-2 ring-brand shadow-flyout"
           : "ring-1 ring-white/10 hover:ring-white/20"
       }`}
       style={{
@@ -218,8 +218,8 @@ function ThumbnailItem({
       title={mediaFile.name}
     >
       {isLoading ? (
-        <div className="w-full h-full bg-gray-800 flex items-center justify-center">
-          <div className="w-4 h-4 border-2 border-gray-600 border-t-gray-400 rounded-full animate-spin" />
+        <div className="w-full h-full bg-solid-tertiary flex items-center justify-center">
+          <div className="w-4 h-4 border-2 border-stroke-surface border-t-fg-secondary rounded-full animate-spin" />
         </div>
       ) : thumbnail ? (
         <img
@@ -228,14 +228,14 @@ function ThumbnailItem({
           className="w-full h-full object-cover"
         />
       ) : (
-        <div className="w-full h-full bg-gray-800 flex items-center justify-center text-gray-500">
+        <div className="w-full h-full bg-solid-tertiary flex items-center justify-center text-fg-tertiary">
           <span className="text-xs">Error</span>
         </div>
       )}
 
       {/* Filename overlay on hover */}
       <div className="absolute inset-0 bg-black/0 hover:bg-black/60 transition-colors flex items-end p-2 opacity-0 hover:opacity-100">
-        <p className="text-white text-xs truncate">{mediaFile.name}</p>
+        <p className="text-fg text-xs truncate">{mediaFile.name}</p>
       </div>
     </button>
   )
@@ -313,8 +313,8 @@ export function ThumbnailGridView({
 
   if (mediaFiles.length === 0) {
     return (
-      <div className="w-full h-full flex items-center justify-center bg-[#1a1a1a]">
-        <div className="text-center text-white/50">
+      <div className="w-full h-full flex items-center justify-center bg-solid-secondary">
+        <div className="text-center text-fg-tertiary">
           <p className="text-lg">No media files</p>
           <p className="text-sm">Select a folder to view media files</p>
         </div>
@@ -329,7 +329,7 @@ export function ThumbnailGridView({
   return (
     <div
       ref={containerRef}
-      className="w-full h-full overflow-auto bg-[#1a1a1a] p-4"
+      className="w-full h-full overflow-auto bg-solid-secondary p-4"
       onScroll={handleScroll}
     >
       <div

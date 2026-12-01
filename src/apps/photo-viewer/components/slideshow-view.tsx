@@ -83,11 +83,11 @@ export function SlideshowView({
       </div>
 
       {/* Slideshow controls */}
-      <div className="bg-black/80 border-t border-white/10 px-4 py-3 flex items-center justify-between">
+      <div className="bg-black/80 border-t border-divider px-4 py-3 flex items-center justify-between">
         {/* Left side: Play/Pause button */}
         <button
           onClick={onPlayPause}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 transition-colors text-white"
+          className="flex items-center gap-2 px-4 py-2 rounded-overlay bg-control hover:bg-control-hover border border-stroke-surface transition-colors text-fg"
           title={isPlaying ? "Pause slideshow" : "Play slideshow"}
         >
           {isPlaying ? (
@@ -106,7 +106,7 @@ export function SlideshowView({
         {/* Center: Progress bar and indicator */}
         <div className="flex-1 mx-6 flex flex-col gap-2">
           {/* Progress bar */}
-          <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden">
+          <div className="w-full h-1 bg-control rounded-full overflow-hidden">
             <div
               className="h-full bg-white/60 transition-all"
               style={{ width: `${progressPercentage}%` }}
@@ -114,7 +114,7 @@ export function SlideshowView({
           </div>
 
           {/* Slideshow indicator */}
-          <div className="flex items-center justify-center gap-2 text-xs text-white/60">
+          <div className="flex items-center justify-center gap-2 text-xs text-fg-tertiary">
             <span className={`inline-block w-2 h-2 rounded-full ${isPlaying ? 'bg-green-500 animate-pulse' : 'bg-white/40'}`} />
             <span>
               {isPlaying ? 'Playing' : 'Paused'} • {currentIndex + 1} / {totalMedia}
@@ -127,7 +127,7 @@ export function SlideshowView({
           <button
             onClick={() => onNavigate('prev')}
             disabled={canNavigatePrev === false}
-            className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-50 disabled:cursor-not-allowed border border-white/20 transition-colors text-white text-sm"
+            className="px-3 py-2 rounded-overlay bg-control hover:bg-control-hover disabled:opacity-50 disabled:cursor-not-allowed border border-stroke-surface transition-colors text-fg text-sm"
             title="Previous image"
           >
             ← Prev
@@ -135,7 +135,7 @@ export function SlideshowView({
           <button
             onClick={() => onNavigate('next')}
             disabled={canNavigateNext === false}
-            className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-50 disabled:cursor-not-allowed border border-white/20 transition-colors text-white text-sm"
+            className="px-3 py-2 rounded-overlay bg-control hover:bg-control-hover disabled:opacity-50 disabled:cursor-not-allowed border border-stroke-surface transition-colors text-fg text-sm"
             title="Next image"
           >
             Next →

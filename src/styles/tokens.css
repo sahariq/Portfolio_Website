@@ -100,7 +100,7 @@
      ================================================================ */
   --fl-mica-tint: rgba(32, 32, 32, 0.86);
   --fl-mica-alt-tint: rgba(10, 10, 10, 0.78); /* MicaAlt: tabbed title bars, taskbar */
-  --fl-acrylic-tint: rgba(44, 44, 44, 0.8);
+  --fl-acrylic-tint: rgba(44, 44, 44, 0.88);
   --fl-acrylic-blur: 30px;
 
   /* ================================================================

@@ -98,7 +98,7 @@ function PaintContent() {
   }
 
   return (
-    <div className="flex h-full flex-col bg-[#121212] text-white">
+    <div className="flex h-full flex-col bg-solid-secondary text-fg">
       <PaintMenuBar onClearCanvas={handleClearCanvas} />
       <PaintToolbar />
       <PaintCanvas />

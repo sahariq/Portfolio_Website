@@ -27,14 +27,14 @@ export default function ProjectsApp() {
     // and doesn't scroll away with the grid.
     <div className="relative h-full w-full bg-[hsl(0_0%_10%)]">
       <div className="h-full w-full overflow-auto p-6">
-        <h1 className="text-3xl font-light text-white/90 mb-6">Projects</h1>
+        <h1 className="text-3xl font-light text-fg mb-6">Projects</h1>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {sortedProjects.map((proj) => (
             <button
               key={proj.id}
               onClick={() => setSelectedId(proj.id)}
-              className="flex flex-col items-start text-left rounded-xl bg-[hsl(0_0%_16%)] hover:bg-[hsl(0_0%_22%)] shadow-lg p-5 transition-colors border border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+              className="flex flex-col items-start text-left rounded-overlay bg-[hsl(0_0%_16%)] hover:bg-[hsl(0_0%_22%)] shadow-flyout p-5 transition-colors border border-divider focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
             >
               <Image
                 src={proj.icon ?? FALLBACK_ICON}
@@ -43,19 +43,19 @@ export default function ProjectsApp() {
                 height={40}
                 className="h-10 w-10 object-contain mb-3 drop-shadow"
               />
-              <div className="text-base font-medium text-white/90 mb-1 line-clamp-2">{proj.title}</div>
-              <div className="text-[11px] text-white/40 mb-2">
+              <div className="text-base font-medium text-fg mb-1 line-clamp-2">{proj.title}</div>
+              <div className="text-[11px] text-fg-tertiary mb-2">
                 {[proj.org, proj.period].filter(Boolean).join(" · ")}
               </div>
-              <div className="text-xs text-white/60 line-clamp-3">{proj.summary}</div>
+              <div className="text-xs text-fg-tertiary line-clamp-3">{proj.summary}</div>
               <div className="flex flex-wrap gap-1 mt-3">
                 {proj.stack.slice(0, MAX_TAGS_ON_CARD).map((t) => (
-                  <span key={t} className="bg-white/10 text-white/70 text-[10px] px-2 py-0.5 rounded-full">
+                  <span key={t} className="bg-control text-fg-secondary text-[10px] px-2 py-0.5 rounded-full">
                     {t}
                   </span>
                 ))}
                 {proj.stack.length > MAX_TAGS_ON_CARD && (
-                  <span className="text-white/40 text-[10px] px-1 py-0.5">
+                  <span className="text-fg-tertiary text-[10px] px-1 py-0.5">
                     +{proj.stack.length - MAX_TAGS_ON_CARD}
                   </span>
                 )}
@@ -75,11 +75,11 @@ export default function ProjectsApp() {
           aria-label={project.title}
         >
           <div
-            className="relative max-h-full w-full max-w-lg overflow-auto rounded-2xl border border-white/10 bg-[hsl(0_0%_14%)] p-6 shadow-2xl"
+            className="relative max-h-full w-full max-w-lg overflow-auto rounded-overlay border border-divider bg-[hsl(0_0%_14%)] p-6 shadow-flyout"
             onClick={(e) => e.stopPropagation()}
           >
             <button
-              className="absolute top-3 right-3 rounded p-1 text-white/60 hover:bg-white/10 hover:text-white"
+              className="absolute top-3 right-3 rounded-control p-1 text-fg-tertiary hover:bg-subtle-hover hover:text-fg"
               onClick={() => setSelectedId(null)}
               aria-label="Close"
             >
@@ -89,16 +89,16 @@ export default function ProjectsApp() {
             <div className="flex items-center gap-4 mb-4 pr-6">
               <Image src={project.icon ?? FALLBACK_ICON} alt="" width={48} height={48} className="h-12 w-12 object-contain" />
               <div>
-                <div className="text-xl font-semibold text-white/90 leading-snug">{project.title}</div>
-                <div className="text-xs text-white/60 mt-1">
+                <div className="text-xl font-semibold text-fg leading-snug">{project.title}</div>
+                <div className="text-xs text-fg-tertiary mt-1">
                   {[project.org, project.period].filter(Boolean).join(" · ")}
                 </div>
               </div>
             </div>
 
-            <p className="text-sm text-white/80 mb-3">{project.summary}</p>
+            <p className="text-sm text-fg-secondary mb-3">{project.summary}</p>
 
-            <ul className="text-sm text-white/70 list-disc pl-5 space-y-1 mb-4">
+            <ul className="text-sm text-fg-secondary list-disc pl-5 space-y-1 mb-4">
               {project.highlights.map((h) => (
                 <li key={h}>{h}</li>
               ))}
@@ -110,13 +110,13 @@ export default function ProjectsApp() {
                 alt={`${project.title} screenshot`}
                 width={800}
                 height={480}
-                className="rounded-lg mb-4 border border-white/10"
+                className="rounded-overlay mb-4 border border-divider"
               />
             )}
 
             <div className="flex flex-wrap gap-2">
               {project.stack.map((t) => (
-                <span key={t} className="bg-white/10 text-white/70 text-xs px-2 py-0.5 rounded-full">
+                <span key={t} className="bg-control text-fg-secondary text-xs px-2 py-0.5 rounded-full">
                   {t}
                 </span>
               ))}
@@ -125,12 +125,12 @@ export default function ProjectsApp() {
             {(project.github || project.live) && (
               <div className="flex gap-4 mt-4">
                 {project.github && (
-                  <a href={project.github} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline text-sm">
+                  <a href={project.github} target="_blank" rel="noopener noreferrer" className="text-fg-accent hover:underline text-sm">
                     GitHub
                   </a>
                 )}
                 {project.live && (
-                  <a href={project.live} target="_blank" rel="noopener noreferrer" className="text-green-400 hover:underline text-sm">
+                  <a href={project.live} target="_blank" rel="noopener noreferrer" className="text-success hover:underline text-sm">
                     Live Demo
                   </a>
                 )}

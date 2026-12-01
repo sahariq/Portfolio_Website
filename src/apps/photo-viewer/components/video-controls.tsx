@@ -123,11 +123,11 @@ export function VideoControls({
   const progressPercentage = duration > 0 ? (currentTime / duration) * 100 : 0
 
   return (
-    <div className="bg-black/80 border-t border-white/10 px-4 py-3 flex flex-col gap-3">
+    <div className="bg-black/80 border-t border-divider px-4 py-3 flex flex-col gap-3">
       {/* Progress bar */}
       <div
         ref={progressBarRef}
-        className="w-full h-1 bg-white/10 rounded-full overflow-hidden cursor-pointer hover:h-2 transition-all"
+        className="w-full h-1 bg-control rounded-full overflow-hidden cursor-pointer hover:h-2 transition-all"
         onClick={handleProgressBarClick}
         onMouseDown={handleProgressBarMouseDown}
         onMouseUp={handleProgressBarMouseUp}
@@ -145,7 +145,7 @@ export function VideoControls({
         {/* Play/Pause button */}
         <button
           onClick={onPlayPause}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 transition-colors text-white"
+          className="flex items-center gap-2 px-4 py-2 rounded-overlay bg-control hover:bg-control-hover border border-stroke-surface transition-colors text-fg"
           title={isPlaying ? "Pause video" : "Play video"}
         >
           {isPlaying ? (
@@ -162,7 +162,7 @@ export function VideoControls({
         </button>
 
         {/* Time display */}
-        <div className="text-xs text-white/60">
+        <div className="text-xs text-fg-tertiary">
           {formatTime(currentTime)} / {formatTime(duration)}
         </div>
       </div>

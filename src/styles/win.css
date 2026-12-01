@@ -9,27 +9,26 @@
    utilities layer: variants work (`hover:acrylic`, `md:mica`) and other
    utilities can still override them. A plain `.mica {}` class is unlayered,
    and unlayered CSS always beats Tailwind utilities.
+   No -webkit- prefixes here: the build adds them, and writing both by hand made
+   it keep only the prefixed line, which Chromium ignores.
    ================================ */
 
 /* Mica: long-lived surfaces (the active window, its title bar) */
 @utility mica {
   background-color: var(--fl-mica-tint);
   backdrop-filter: blur(60px) saturate(125%);
-  -webkit-backdrop-filter: blur(60px) saturate(125%);
 }
 
 /* Mica Alt: a darker Mica (taskbar, tabbed title bars) */
 @utility mica-alt {
   background-color: var(--fl-mica-alt-tint);
   backdrop-filter: blur(60px) saturate(125%);
-  -webkit-backdrop-filter: blur(60px) saturate(125%);
 }
 
 /* Acrylic: transient surfaces (menus, Start, flyouts, tooltips) */
 @utility acrylic {
   background-color: var(--fl-acrylic-tint);
   backdrop-filter: blur(var(--fl-acrylic-blur)) saturate(125%);
-  -webkit-backdrop-filter: blur(var(--fl-acrylic-blur)) saturate(125%);
 }
 
 /* Fluent focus visual: 2px white outer ring with a 1px dark inner ring, keyboard only */

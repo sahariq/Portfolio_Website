@@ -149,12 +149,12 @@ function ContextMenu({ x, y, item, onClose, onAction }: ContextMenuProps) {
   return (
     <div
       ref={menuRef}
-      className="fixed z-[9999] min-w-[220px] py-1.5 bg-[#2b2b2b] border border-white/10 rounded-lg shadow-xl shadow-black/40"
+      className="fixed z-[9999] min-w-[220px] py-1.5 bg-solid-tertiary border border-divider rounded-overlay shadow-flyout shadow-black/40"
       style={{ left: x, top: y }}
     >
       {menuItems.map((menuItem) =>
         menuItem.divider ? (
-          <div key={menuItem.id} className="my-1.5 mx-3 h-px bg-white/10" />
+          <div key={menuItem.id} className="my-1.5 mx-3 h-px bg-control" />
         ) : (
           <button
             key={menuItem.id}
@@ -162,11 +162,11 @@ function ContextMenu({ x, y, item, onClose, onAction }: ContextMenuProps) {
               onAction(menuItem.id)
               onClose()
             }}
-            className="flex items-center gap-3 w-full px-3 py-1.5 text-left hover:bg-white/8 transition-colors group"
+            className="flex items-center gap-3 w-full px-3 py-1.5 text-left hover:bg-subtle-hover transition-colors group"
           >
-            {menuItem.icon && <menuItem.icon className="h-4 w-4 text-white/60 group-hover:text-white/80" />}
-            <span className="flex-1 text-[13px] text-white/90">{menuItem.label}</span>
-            {menuItem.shortcut && <span className="text-[11px] text-white/40">{menuItem.shortcut}</span>}
+            {menuItem.icon && <menuItem.icon className="h-4 w-4 text-fg-tertiary group-hover:text-fg-secondary" />}
+            <span className="flex-1 text-[13px] text-fg">{menuItem.label}</span>
+            {menuItem.shortcut && <span className="text-[11px] text-fg-tertiary">{menuItem.shortcut}</span>}
           </button>
         ),
       )}
@@ -386,8 +386,8 @@ export function FileExplorer({ appId, payload }: FileExplorerProps) {
   }
 
   return (
-    <div className="flex flex-col h-full bg-[#191919] text-white select-none">
-      <div className="flex items-center gap-1 px-2 h-[46px] bg-[#202020] border-b border-white/[0.06]">
+    <div className="flex flex-col h-full bg-solid-secondary text-fg select-none">
+      <div className="flex items-center gap-1 px-2 h-[46px] bg-solid-base border-b border-divider">
         {/* Navigation buttons - round icon style */}
         <div className="flex items-center gap-0.5 mr-1">
           <button
@@ -396,8 +396,8 @@ export function FileExplorer({ appId, payload }: FileExplorerProps) {
             className={cn(
               "w-8 h-8 flex items-center justify-center rounded-full transition-colors",
               historyIndex === 0
-                ? "text-white/25 cursor-not-allowed"
-                : "text-white/70 hover:bg-white/8 active:bg-white/12",
+                ? "text-fg-disabled cursor-not-allowed"
+                : "text-fg-secondary hover:bg-subtle-hover active:bg-subtle-pressed",
             )}
           >
             <ChevronLeft className="h-[18px] w-[18px]" />
@@ -408,8 +408,8 @@ export function FileExplorer({ appId, payload }: FileExplorerProps) {
             className={cn(
               "w-8 h-8 flex items-center justify-center rounded-full transition-colors",
               historyIndex >= pathHistory.length - 1
-                ? "text-white/25 cursor-not-allowed"
-                : "text-white/70 hover:bg-white/8 active:bg-white/12",
+                ? "text-fg-disabled cursor-not-allowed"
+                : "text-fg-secondary hover:bg-subtle-hover active:bg-subtle-pressed",
             )}
           >
             <ChevronRight className="h-[18px] w-[18px]" />
@@ -420,25 +420,25 @@ export function FileExplorer({ appId, payload }: FileExplorerProps) {
             className={cn(
               "w-8 h-8 flex items-center justify-center rounded-full transition-colors",
               currentPath === "/"
-                ? "text-white/25 cursor-not-allowed"
-                : "text-white/70 hover:bg-white/8 active:bg-white/12",
+                ? "text-fg-disabled cursor-not-allowed"
+                : "text-fg-secondary hover:bg-subtle-hover active:bg-subtle-pressed",
             )}
           >
             <ArrowUp className="h-[18px] w-[18px]" />
           </button>
         </div>
 
-        <div className="flex-1 flex items-center h-8 bg-[#1a1a1a] rounded-md border border-white/[0.08] px-2.5 gap-1.5 min-w-0">
-          <Folder className="h-4 w-4 text-yellow-500/90 shrink-0" />
+        <div className="flex-1 flex items-center h-8 bg-solid-secondary rounded-control border border-divider px-2.5 gap-1.5 min-w-0">
+          <Folder className="h-4 w-4 text-caution shrink-0" />
           <div className="flex items-center gap-0.5 text-[13px] min-w-0 overflow-hidden">
             {pathSegments.map((segment, index) => (
               <div key={index} className="flex items-center gap-0.5 min-w-0">
-                {index > 0 && <ChevronRight className="h-3 w-3 text-white/30 shrink-0" />}
+                {index > 0 && <ChevronRight className="h-3 w-3 text-fg-disabled shrink-0" />}
                 <button
                   onClick={() => navigateTo(getSegmentPath(index))}
                   className={cn(
-                    "px-1 py-0.5 rounded hover:bg-white/8 transition-colors truncate",
-                    index === pathSegments.length - 1 ? "text-white/90" : "text-white/60",
+                    "px-1 py-0.5 rounded-control hover:bg-subtle-hover transition-colors truncate",
+                    index === pathSegments.length - 1 ? "text-fg" : "text-fg-tertiary",
                   )}
                 >
                   {segment}
@@ -448,23 +448,23 @@ export function FileExplorer({ appId, payload }: FileExplorerProps) {
           </div>
         </div>
 
-        <div className="flex items-center w-52 h-8 bg-[#1a1a1a] rounded-md border border-white/[0.08] px-2.5 gap-2 ml-2">
-          <Search className="h-4 w-4 text-white/40 shrink-0" />
+        <div className="flex items-center w-52 h-8 bg-solid-secondary rounded-control border border-divider px-2.5 gap-2 ml-2">
+          <Search className="h-4 w-4 text-fg-tertiary shrink-0" />
           <input
             type="text"
             placeholder={`Search ${pathSegments[pathSegments.length - 1]}`}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="flex-1 bg-transparent text-[13px] text-white/90 placeholder:text-white/40 focus:outline-none"
+            className="flex-1 bg-transparent text-[13px] text-fg placeholder:text-fg-tertiary focus:outline-none"
           />
         </div>
 
-        <div className="flex items-center gap-0.5 ml-2 p-0.5 bg-[#1a1a1a] rounded-md border border-white/[0.08]">
+        <div className="flex items-center gap-0.5 ml-2 p-0.5 bg-solid-secondary rounded-control border border-divider">
           <button
             onClick={() => setViewMode("list")}
             className={cn(
-              "w-7 h-7 flex items-center justify-center rounded transition-colors",
-              viewMode === "list" ? "bg-white/12 text-white/90" : "text-white/50 hover:text-white/70 hover:bg-white/6",
+              "w-7 h-7 flex items-center justify-center rounded-control transition-colors",
+              viewMode === "list" ? "bg-control text-fg" : "text-fg-tertiary hover:text-fg-secondary hover:bg-subtle-hover",
             )}
           >
             <List className="h-4 w-4" />
@@ -472,8 +472,8 @@ export function FileExplorer({ appId, payload }: FileExplorerProps) {
           <button
             onClick={() => setViewMode("grid")}
             className={cn(
-              "w-7 h-7 flex items-center justify-center rounded transition-colors",
-              viewMode === "grid" ? "bg-white/12 text-white/90" : "text-white/50 hover:text-white/70 hover:bg-white/6",
+              "w-7 h-7 flex items-center justify-center rounded-control transition-colors",
+              viewMode === "grid" ? "bg-control text-fg" : "text-fg-tertiary hover:text-fg-secondary hover:bg-subtle-hover",
             )}
           >
             <LayoutGrid className="h-4 w-4" />
@@ -482,18 +482,18 @@ export function FileExplorer({ appId, payload }: FileExplorerProps) {
       </div>
 
       <div className="flex flex-1 overflow-hidden">
-        <div className="w-52 bg-[#1e1e1e] border-r border-white/[0.06] overflow-y-auto shrink-0 py-1">
+        <div className="w-52 bg-solid-secondary border-r border-divider overflow-y-auto shrink-0 py-1">
           {/* Quick Access section */}
           <div className="px-2 py-1.5">
             <button
               onClick={() => setQuickAccessExpanded(!quickAccessExpanded)}
-              className="flex items-center gap-2 w-full px-2 py-1 rounded hover:bg-white/6 transition-colors"
+              className="flex items-center gap-2 w-full px-2 py-1 rounded-control hover:bg-subtle-hover transition-colors"
             >
               <ChevronDown
-                className={cn("h-3.5 w-3.5 text-white/50 transition-transform", !quickAccessExpanded && "-rotate-90")}
+                className={cn("h-3.5 w-3.5 text-fg-tertiary transition-transform", !quickAccessExpanded && "-rotate-90")}
               />
-              <Star className="h-4 w-4 text-yellow-500/90" />
-              <span className="text-[11px] font-medium text-white/50 uppercase tracking-wide">Quick access</span>
+              <Star className="h-4 w-4 text-caution" />
+              <span className="text-[11px] font-medium text-fg-tertiary uppercase tracking-wide">Quick access</span>
             </button>
 
             {quickAccessExpanded && (
@@ -506,15 +506,15 @@ export function FileExplorer({ appId, payload }: FileExplorerProps) {
                       key={item.id}
                       onClick={() => handleSidebarClick(item.id, item.name)}
                       className={cn(
-                        "flex items-center gap-2.5 w-full pl-7 pr-2 py-1.5 rounded-md text-left transition-colors relative",
-                        isSelected ? "bg-white/10" : "hover:bg-white/6",
+                        "flex items-center gap-2.5 w-full pl-7 pr-2 py-1.5 rounded-control text-left transition-colors relative",
+                        isSelected ? "bg-control" : "hover:bg-subtle-hover",
                       )}
                     >
                       {isSelected && (
-                        <div className="absolute left-1 top-1/2 -translate-y-1/2 w-[3px] h-4 bg-[#60cdff] rounded-full" />
+                        <div className="absolute left-1 top-1/2 -translate-y-1/2 w-[3px] h-4 bg-brand rounded-full" />
                       )}
-                      <Icon className={cn("h-4 w-4 shrink-0", isSelected ? "text-white/90" : "text-white/60")} />
-                      <span className={cn("text-[13px] truncate", isSelected ? "text-white" : "text-white/80")}>
+                      <Icon className={cn("h-4 w-4 shrink-0", isSelected ? "text-fg" : "text-fg-tertiary")} />
+                      <span className={cn("text-[13px] truncate", isSelected ? "text-fg" : "text-fg-secondary")}>
                         {item.name}
                       </span>
                     </button>
@@ -528,13 +528,13 @@ export function FileExplorer({ appId, payload }: FileExplorerProps) {
           <div className="px-2 py-1.5 mt-1">
             <button
               onClick={() => setThisPCExpanded(!thisPCExpanded)}
-              className="flex items-center gap-2 w-full px-2 py-1 rounded hover:bg-white/6 transition-colors"
+              className="flex items-center gap-2 w-full px-2 py-1 rounded-control hover:bg-subtle-hover transition-colors"
             >
               <ChevronDown
-                className={cn("h-3.5 w-3.5 text-white/50 transition-transform", !thisPCExpanded && "-rotate-90")}
+                className={cn("h-3.5 w-3.5 text-fg-tertiary transition-transform", !thisPCExpanded && "-rotate-90")}
               />
-              <Monitor className="h-4 w-4 text-white/70" />
-              <span className="text-[11px] font-medium text-white/50 uppercase tracking-wide">This PC</span>
+              <Monitor className="h-4 w-4 text-fg-secondary" />
+              <span className="text-[11px] font-medium text-fg-tertiary uppercase tracking-wide">This PC</span>
             </button>
 
             {thisPCExpanded && (
@@ -547,15 +547,15 @@ export function FileExplorer({ appId, payload }: FileExplorerProps) {
                       key={item.id}
                       onClick={() => handleSidebarClick(item.id, item.name)}
                       className={cn(
-                        "flex items-center gap-2.5 w-full pl-7 pr-2 py-1.5 rounded-md text-left transition-colors relative",
-                        isSelected ? "bg-white/10" : "hover:bg-white/6",
+                        "flex items-center gap-2.5 w-full pl-7 pr-2 py-1.5 rounded-control text-left transition-colors relative",
+                        isSelected ? "bg-control" : "hover:bg-subtle-hover",
                       )}
                     >
                       {isSelected && (
-                        <div className="absolute left-1 top-1/2 -translate-y-1/2 w-[3px] h-4 bg-[#60cdff] rounded-full" />
+                        <div className="absolute left-1 top-1/2 -translate-y-1/2 w-[3px] h-4 bg-brand rounded-full" />
                       )}
-                      <Icon className={cn("h-4 w-4 shrink-0", isSelected ? "text-white/90" : "text-white/60")} />
-                      <span className={cn("text-[13px] truncate", isSelected ? "text-white" : "text-white/80")}>
+                      <Icon className={cn("h-4 w-4 shrink-0", isSelected ? "text-fg" : "text-fg-tertiary")} />
+                      <span className={cn("text-[13px] truncate", isSelected ? "text-fg" : "text-fg-secondary")}>
                         {item.name}
                       </span>
                     </button>
@@ -567,12 +567,12 @@ export function FileExplorer({ appId, payload }: FileExplorerProps) {
         </div>
 
         <div
-          className="flex-1 flex flex-col overflow-hidden bg-[#191919]"
+          className="flex-1 flex flex-col overflow-hidden bg-solid-secondary"
           onContextMenu={(e) => handleContextMenu(e, null)}
         >
           {viewMode === "list" ? (
             <div className="flex-1 overflow-auto">
-              <div className="sticky top-0 flex items-center h-8 px-3 bg-[#1e1e1e] border-b border-white/[0.06] text-[12px] font-medium text-white/50">
+              <div className="sticky top-0 flex items-center h-8 px-3 bg-solid-secondary border-b border-divider text-[12px] font-medium text-fg-tertiary">
                 <span className="flex-1 min-w-[200px]">Name</span>
                 <span className="w-36 px-2">Date modified</span>
                 <span className="w-24 px-2 text-right">Size</span>
@@ -589,21 +589,21 @@ export function FileExplorer({ appId, payload }: FileExplorerProps) {
                       onDoubleClick={() => handleItemDoubleClick(item)}
                       onContextMenu={(e) => handleContextMenu(e, item)}
                       className={cn(
-                        "flex items-center w-full h-9 px-3 rounded text-left transition-colors group",
-                        isSelected ? "bg-[#0078d4]/25" : "hover:bg-white/[0.04]",
+                        "flex items-center w-full h-9 px-3 rounded-control text-left transition-colors group",
+                        isSelected ? "bg-brand-subtle" : "hover:bg-subtle-hover",
                       )}
                     >
                       <div className="flex items-center gap-3 flex-1 min-w-[200px]">
                         <div className="w-6 h-6 flex items-center justify-center shrink-0">
                           <Icon
-                            className={cn("h-5 w-5", item.type === "folder" ? "text-yellow-500/90" : "text-white/60")}
+                            className={cn("h-5 w-5", item.type === "folder" ? "text-caution" : "text-fg-tertiary")}
                           />
                         </div>
-                        <span className="text-[13px] text-white/90 truncate">{item.name}</span>
+                        <span className="text-[13px] text-fg truncate">{item.name}</span>
                       </div>
-                      <span className="w-36 px-2 text-[12px] text-white/50">{item.modified || "—"}</span>
-                      <span className="w-24 px-2 text-[12px] text-white/50 text-right">{item.size || "—"}</span>
-                      <div className="absolute left-3 right-3 bottom-0 h-px bg-white/[0.04] opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <span className="w-36 px-2 text-[12px] text-fg-tertiary">{item.modified || "—"}</span>
+                      <span className="w-24 px-2 text-[12px] text-fg-tertiary text-right">{item.size || "—"}</span>
+                      <div className="absolute left-3 right-3 bottom-0 h-px bg-card-fill opacity-0 group-hover:opacity-100 transition-opacity" />
                     </button>
                   )
                 })}
@@ -623,17 +623,17 @@ export function FileExplorer({ appId, payload }: FileExplorerProps) {
                       onDoubleClick={() => handleItemDoubleClick(item)}
                       onContextMenu={(e) => handleContextMenu(e, item)}
                       className={cn(
-                        "flex flex-col items-center gap-1 p-2 rounded-lg transition-colors",
-                        isSelected ? "bg-[#0078d4]/25" : "hover:bg-white/[0.04]",
+                        "flex flex-col items-center gap-1 p-2 rounded-overlay transition-colors",
+                        isSelected ? "bg-brand-subtle" : "hover:bg-subtle-hover",
                       )}
                     >
                       <div className="w-12 h-12 flex items-center justify-center">
                         <Icon
-                          className={cn("h-10 w-10", item.type === "folder" ? "text-yellow-500/90" : "text-white/60")}
+                          className={cn("h-10 w-10", item.type === "folder" ? "text-caution" : "text-fg-tertiary")}
                           strokeWidth={1}
                         />
                       </div>
-                      <span className="text-[12px] text-white/90 text-center line-clamp-2 leading-tight">
+                      <span className="text-[12px] text-fg text-center line-clamp-2 leading-tight">
                         {item.name}
                       </span>
                     </button>
@@ -644,7 +644,7 @@ export function FileExplorer({ appId, payload }: FileExplorerProps) {
           )}
 
           {currentContent.length === 0 && (
-            <div className="flex-1 flex flex-col items-center justify-center text-white/30">
+            <div className="flex-1 flex flex-col items-center justify-center text-fg-disabled">
               <Folder className="h-20 w-20 mb-3" strokeWidth={0.75} />
               {isLoading ? (
                 <span className="text-sm">Loading…</span>
@@ -653,7 +653,7 @@ export function FileExplorer({ appId, payload }: FileExplorerProps) {
                   <span className="text-sm">{loadError}</span>
                   <button
                     onClick={reloadDirectory}
-                    className="mt-3 rounded-md border border-white/15 px-3 py-1 text-[13px] text-white/70 hover:bg-white/10"
+                    className="mt-3 rounded-control border border-stroke-surface px-3 py-1 text-[13px] text-fg-secondary hover:bg-subtle-hover"
                   >
                     Try again
                   </button>
@@ -666,7 +666,7 @@ export function FileExplorer({ appId, payload }: FileExplorerProps) {
         </div>
       </div>
 
-      <div className="flex items-center justify-between h-7 px-3 bg-[#202020] border-t border-white/[0.06] text-[12px] text-white/50">
+      <div className="flex items-center justify-between h-7 px-3 bg-solid-base border-t border-divider text-[12px] text-fg-tertiary">
         <span>{currentContent.length} items</span>
         {selectedItem && <span>1 item selected</span>}
       </div>

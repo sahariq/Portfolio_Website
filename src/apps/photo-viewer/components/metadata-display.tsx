@@ -48,14 +48,14 @@ export function MetadataDisplay({
   }, [mediaFile])
 
   return (
-    <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-[#1a1a1a]">
+    <div className="flex items-center justify-between px-4 py-3 border-b border-divider bg-solid-secondary">
       {/* Filename */}
       <div className="flex-1 min-w-0">
-        <h3 className="text-sm font-medium text-white truncate" title={mediaFile.name}>
+        <h3 className="text-sm font-medium text-fg truncate" title={mediaFile.name}>
           {mediaFile.name}
         </h3>
         {metadata && !isLoading && (
-          <div className="text-xs text-white/60 mt-1 space-y-1">
+          <div className="text-xs text-fg-tertiary mt-1 space-y-1">
             {metadata.dimensions && (
               <p>{metadata.dimensions}</p>
             )}
@@ -66,7 +66,7 @@ export function MetadataDisplay({
 
       {/* Zoom level */}
       <div className="ml-4 text-right">
-        <div className="text-sm font-medium text-white">
+        <div className="text-sm font-medium text-fg">
           {Math.round(zoomLevel * 100)}%
         </div>
       </div>

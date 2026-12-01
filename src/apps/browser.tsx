@@ -299,51 +299,51 @@ export function Browser() {
   }, [activeTab.url, activeTab.id])
 
   return (
-    <div className="flex flex-col h-full bg-[#1a1a1a]">
+    <div className="flex flex-col h-full bg-solid-secondary">
       {/* Tabs bar */}
-      <div className="flex items-center gap-0.5 px-2 pt-1.5 bg-[#2a2a2a]">
+      <div className="flex items-center gap-0.5 px-2 pt-1.5 bg-solid-tertiary">
         {tabs.map((tab) => (
           <div
             key={tab.id}
             onClick={() => setActiveTabId(tab.id)}
             className={cn(
-              "flex items-center gap-2 rounded-t-lg px-3 py-1.5 max-w-[180px] min-w-[100px] transition-colors cursor-pointer",
-              tab.id === activeTabId ? "bg-[#1a1a1a]" : "bg-[#353535] hover:bg-[#404040]",
+              "flex items-center gap-2 rounded-t-overlay px-3 py-1.5 max-w-[180px] min-w-[100px] transition-colors cursor-pointer",
+              tab.id === activeTabId ? "bg-solid-secondary" : "hover:bg-subtle-hover",
             )}
           >
             {tab.loadState === "loading" ? (
-              <Loader2 className="h-3.5 w-3.5 text-white/60 animate-spin flex-shrink-0" />
+              <Loader2 className="h-3.5 w-3.5 text-fg-tertiary animate-spin flex-shrink-0" />
             ) : (
-              <Globe className="h-3.5 w-3.5 text-white/60 flex-shrink-0" />
+              <Globe className="h-3.5 w-3.5 text-fg-tertiary flex-shrink-0" />
             )}
-            <span className="text-xs text-white/90 truncate flex-1 text-left">{tab.title}</span>
+            <span className="text-xs text-fg truncate flex-1 text-left">{tab.title}</span>
             <button
               onClick={(e) => closeTab(tab.id, e)}
-              className="p-0.5 rounded hover:bg-white/10 transition-colors flex-shrink-0"
+              className="p-0.5 rounded-control hover:bg-subtle-hover transition-colors flex-shrink-0"
               type="button"
             >
-              <X className="h-3 w-3 text-white/50 hover:text-white/80" />
+              <X className="h-3 w-3 text-fg-tertiary hover:text-fg-secondary" />
             </button>
           </div>
         ))}
-        <button onClick={addTab} className="p-1.5 rounded hover:bg-white/10 transition-colors ml-1">
-          <Plus className="h-4 w-4 text-white/60" />
+        <button onClick={addTab} className="p-1.5 rounded-control hover:bg-subtle-hover transition-colors ml-1">
+          <Plus className="h-4 w-4 text-fg-tertiary" />
         </button>
       </div>
 
       {/* Toolbar */}
-      <div className="flex items-center gap-2 px-2 py-1.5 bg-[#1a1a1a] border-b border-[#3a3a3a]">
+      <div className="flex items-center gap-2 px-2 py-1.5 bg-solid-secondary border-b border-stroke-surface">
         <div className="flex items-center gap-0.5">
-          <button className="p-1.5 rounded hover:bg-white/10 text-white/50 hover:text-white transition-colors">
+          <button className="p-1.5 rounded-control hover:bg-subtle-hover text-fg-tertiary hover:text-fg transition-colors">
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <button className="p-1.5 rounded hover:bg-white/10 text-white/50 hover:text-white transition-colors">
+          <button className="p-1.5 rounded-control hover:bg-subtle-hover text-fg-tertiary hover:text-fg transition-colors">
             <ChevronRight className="h-4 w-4" />
           </button>
           <button
             onClick={refresh}
             className={cn(
-              "p-1.5 rounded hover:bg-white/10 text-white/50 hover:text-white transition-colors",
+              "p-1.5 rounded-control hover:bg-subtle-hover text-fg-tertiary hover:text-fg transition-colors",
               activeTab.loadState === "loading" && "animate-spin",
             )}
           >
@@ -351,35 +351,35 @@ export function Browser() {
           </button>
           <button
             onClick={goHome}
-            className="p-1.5 rounded hover:bg-white/10 text-white/50 hover:text-white transition-colors"
+            className="p-1.5 rounded-control hover:bg-subtle-hover text-fg-tertiary hover:text-fg transition-colors"
           >
             <Home className="h-4 w-4" />
           </button>
         </div>
 
         {/* Address bar */}
-        <div className="flex-1 flex items-center gap-2 bg-[#2d2d2d] rounded-full px-3 py-1.5">
-          <Shield className="h-4 w-4 text-white/40 flex-shrink-0" />
+        <div className="flex-1 flex items-center gap-2 bg-solid-quarternary rounded-full px-3 py-1.5">
+          <Shield className="h-4 w-4 text-fg-tertiary flex-shrink-0" />
           <input
             type="text"
             value={inputUrl}
             onChange={(e) => setInputUrl(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && navigateToUrl(inputUrl)}
             placeholder="Search or enter URL..."
-            className="flex-1 bg-transparent text-sm text-white/90 placeholder:text-white/40 focus:outline-none min-w-0"
+            className="flex-1 bg-transparent text-sm text-fg placeholder:text-fg-tertiary focus:outline-none min-w-0"
           />
-          <button className="p-1 hover:bg-white/10 rounded transition-colors flex-shrink-0">
-            <Star className="h-4 w-4 text-white/40" />
+          <button className="p-1 hover:bg-subtle-hover rounded-control transition-colors flex-shrink-0">
+            <Star className="h-4 w-4 text-fg-tertiary" />
           </button>
         </div>
 
         {/* Mode toggle */}
-        <div className="flex items-center bg-[#2d2d2d] rounded-lg p-0.5">
+        <div className="flex items-center bg-solid-quarternary rounded-overlay p-0.5">
           <button
             onClick={toggleMode}
             className={cn(
-              "flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors",
-              activeTab.mode === "iframe" ? "bg-[#404040] text-white" : "text-white/50 hover:text-white/70",
+              "flex items-center gap-1.5 px-2.5 py-1 rounded-control text-xs font-medium transition-colors",
+              activeTab.mode === "iframe" ? "bg-control-hover text-fg" : "text-fg-tertiary hover:text-fg-secondary",
             )}
             title="Iframe Mode"
           >
@@ -388,8 +388,8 @@ export function Browser() {
           <button
             onClick={toggleMode}
             className={cn(
-              "flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors",
-              activeTab.mode === "reader" ? "bg-[#404040] text-white" : "text-white/50 hover:text-white/70",
+              "flex items-center gap-1.5 px-2.5 py-1 rounded-control text-xs font-medium transition-colors",
+              activeTab.mode === "reader" ? "bg-control-hover text-fg" : "text-fg-tertiary hover:text-fg-secondary",
             )}
             title="Reader Mode"
           >
@@ -397,25 +397,25 @@ export function Browser() {
           </button>
         </div>
 
-        <button className="p-1.5 rounded hover:bg-white/10 text-white/50 hover:text-white transition-colors">
+        <button className="p-1.5 rounded-control hover:bg-subtle-hover text-fg-tertiary hover:text-fg transition-colors">
           <MoreHorizontal className="h-4 w-4" />
         </button>
       </div>
 
       {/* Content Area */}
-      <div className="flex-1 relative bg-[#1e1e1e] overflow-hidden">
+      <div className="flex-1 relative bg-solid-secondary overflow-hidden">
         {/* Idle state - New Tab page */}
         {activeTab.loadState === "idle" && !activeTab.url && (
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="text-center">
-              <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-[#0078d4] to-[#00a2ed] flex items-center justify-center shadow-lg">
-                <Globe className="h-10 w-10 text-white" />
+              <div className="w-20 h-20 mx-auto mb-6 rounded-overlay bg-gradient-to-br from-brand to-brand-pressed flex items-center justify-center shadow-flyout">
+                <Globe className="h-10 w-10 text-on-brand" />
               </div>
-              <h1 className="text-xl font-medium text-white/90 mb-2">Web Browser</h1>
-              <p className="text-sm text-white/50 mb-6">Enter a URL or search the web</p>
+              <h1 className="text-xl font-medium text-fg mb-2">Web Browser</h1>
+              <p className="text-sm text-fg-tertiary mb-6">Enter a URL or search the web</p>
               <button
                 onClick={goHome}
-                className="px-4 py-2 bg-[#0078d4] hover:bg-[#1a86d9] text-white text-sm font-medium rounded-lg transition-colors"
+                className="px-4 py-2 bg-brand hover:bg-brand-hover active:bg-brand-pressed text-on-brand text-sm font-medium rounded-control transition-colors"
               >
                 Go to Wikipedia
               </button>
@@ -427,24 +427,24 @@ export function Browser() {
         {(activeTab.loadState === "error" || activeTab.loadState === "blocked") && (
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="text-center max-w-md px-6">
-              <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-[#3d3d3d] flex items-center justify-center">
-                <AlertTriangle className="h-8 w-8 text-amber-400" />
+              <div className="w-16 h-16 mx-auto mb-5 rounded-overlay bg-control flex items-center justify-center">
+                <AlertTriangle className="h-8 w-8 text-caution" />
               </div>
-              <h2 className="text-lg font-medium text-white/90 mb-2">
+              <h2 className="text-lg font-medium text-fg mb-2">
                 {activeTab.loadState === "blocked" ? "Page Blocked" : "Failed to Load"}
               </h2>
-              <p className="text-sm text-white/50 mb-6">{activeTab.errorMessage}</p>
+              <p className="text-sm text-fg-tertiary mb-6">{activeTab.errorMessage}</p>
               <div className="flex items-center justify-center gap-3">
                 <button
                   onClick={switchToReader}
-                  className="flex items-center gap-2 px-4 py-2 bg-[#0078d4] hover:bg-[#1a86d9] text-white text-sm font-medium rounded-lg transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-brand hover:bg-brand-hover active:bg-brand-pressed text-on-brand text-sm font-medium rounded-control transition-colors"
                 >
                   <BookOpen className="h-4 w-4" />
                   Try Reader Mode
                 </button>
                 <button
                   onClick={openExternal}
-                  className="flex items-center gap-2 px-4 py-2 bg-[#3d3d3d] hover:bg-[#4d4d4d] text-white/90 text-sm font-medium rounded-lg transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-control hover:bg-control-hover border border-stroke-control text-fg text-sm font-medium rounded-control transition-colors"
                 >
                   <ExternalLink className="h-4 w-4" />
                   Open Externally
@@ -456,8 +456,8 @@ export function Browser() {
 
         {/* Loading indicator */}
         {activeTab.loadState === "loading" && (
-          <div className="absolute top-0 left-0 right-0 h-0.5 bg-[#2d2d2d] overflow-hidden z-10">
-            <div className="h-full w-1/3 bg-[#0078d4] animate-[loading_1s_ease-in-out_infinite]" />
+          <div className="absolute top-0 left-0 right-0 h-0.5 bg-solid-quarternary overflow-hidden z-10">
+            <div className="h-full w-1/3 bg-brand animate-[loading_1s_ease-in-out_infinite]" />
           </div>
         )}
 

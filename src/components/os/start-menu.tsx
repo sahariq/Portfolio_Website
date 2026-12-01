@@ -1,19 +1,12 @@
 "use client"
 
-import React, { forwardRef, useCallback, useImperativeHandle, useRef, useState } from "react"
-import {
-  Menu,
-  Power,
-  User,
-  Camera,
-  Tv,
-  Gamepad2,
-  Music,
-  ShoppingBag,
-  Sun,
-} from "lucide-react"
+import type React from "react"
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react"
+import { ChevronLeft, ChevronRight, Power, Search, User } from "lucide-react"
 import { useWindowStore } from "@/store/window-store"
 import { apps } from "@/apps/registry"
+import { profile, projects } from "@/content/profile"
+import { cn } from "@/lib/utils"
 
 export interface StartMenuRef {
   focusSearch: () => void
@@ -22,354 +15,260 @@ export interface StartMenuRef {
 interface StartMenuProps {
   isOpen: boolean
   onClose: () => void
-  divRef?: React.RefObject<HTMLDivElement>
-  windowsIcons?: Record<string, React.ComponentType<{ className?: string }>>
+  divRef?: React.RefObject<HTMLDivElement | null>
 }
 
-// Paths are root-relative (public/ is served at /). Verified against disk:
-//   public/icons/calculator.png, public/icons/calendar.png, public/icons/Settings.ico
-//   public/folder.png, public/Photos.ico, public/terminal.png, public/chrome.png
-const startMenuData = {
-  recentlyAdded: [
-    { id: "calculator", name: "Calculator", tileBg: "bg-[#0078d7]", iconSrc: "/icons/apps/calculator.png" },
-  ],
-  mostUsed: [
-    { id: "file-explorer", name: "File Explorer", tileBg: "bg-[#0078d7]", iconSrc: "/icons/system/folder.png" },
-    { id: "settings", name: "Settings", tileBg: "bg-[#0078d7]", iconSrc: "/icons/system/settings.ico" },
-    { id: "photos", name: "Photos", tileBg: "bg-[#d13438]", iconSrc: "/icons/system/photos.ico" },
-  ],
-  alphabetical: [
-    {
-      title: "C",
-      items: [
-        { id: "calculator", name: "Calculator", tileBg: "bg-[#0078d7]", iconSrc: "/icons/apps/calculator.png" },
-        { id: "calendar", name: "Calendar", tileBg: "bg-[#0078d7]", iconSrc: "/icons/apps/calendar.png" },
-        { id: "cmd", name: "Command Prompt", tileBg: "bg-[#1e1e1e]", iconSrc: "/icons/apps/terminal.png" },
-      ],
-    },
-    {
-      title: "F",
-      items: [
-        { id: "file-explorer", name: "File Explorer", tileBg: "bg-[#0078d7]", iconSrc: "/icons/system/folder.png" },
-      ],
-    },
-    {
-      title: "P",
-      items: [
-        { id: "photos", name: "Photos", tileBg: "bg-[#d13438]", iconSrc: "/icons/system/photos.ico" },
-      ],
-    },
-    {
-      title: "S",
-      items: [
-        { id: "settings", name: "Settings", tileBg: "bg-[#0078d7]", iconSrc: "/icons/system/settings.ico" },
-      ],
-    },
-  ],
+/** Anything Start can launch: an app, optionally with a subtitle (Recommended, search results). */
+interface StartItem {
+  key: string
+  appId: string
+  title: string
+  icon: string
+  subtitle?: string
 }
 
-export const AppList = ({
-  onOpenApp,
-}: {
-  onOpenApp: (id: string) => void
-}) => {
+// Only apps that actually have a window to open. The order is the order of the Pinned grid.
+const PINNED_IDS = [
+  "about",
+  "projects",
+  "pdf",
+  "file-explorer",
+  "browser",
+  "terminal",
+  "notepad",
+  "photos",
+  "paint",
+  "settings",
+  "my-computer",
+  "recycle-bin",
+]
+
+const appItem = (id: string, title?: string): StartItem => ({
+  key: `app-${id}`,
+  appId: id,
+  title: title ?? apps[id].title,
+  icon: apps[id].icon,
+})
+
+const pinnedItems: StartItem[] = PINNED_IDS.filter((id) => apps[id]).map((id) =>
+  id === "pdf" ? appItem(id, "Resume") : appItem(id),
+)
+
+const allItems = [...pinnedItems].sort((a, b) => a.title.localeCompare(b.title))
+
+// "Recommended" in Windows 11 lists recent files. Here it's the things a visitor should
+// see first: the résumé and the featured projects, straight from the portfolio content.
+const recommendedItems: StartItem[] = [
+  { key: "rec-resume", appId: "pdf", title: "Resume.pdf", icon: apps.pdf.icon, subtitle: "Recently added" },
+  ...projects
+    .filter((p) => p.featured)
+    .slice(0, 4)
+    .map((p) => ({
+      key: `rec-${p.id}`,
+      appId: "projects",
+      // "Aegis — AI-Driven Threat Detection…" becomes "Aegis"
+      title: p.title.split(/\s[—–-]\s/)[0],
+      icon: p.icon ?? apps.projects.icon,
+      subtitle: p.period,
+    })),
+  { key: "rec-about", appId: "about", title: "About Me", icon: apps.about.icon, subtitle: profile.headline },
+].slice(0, 6)
+
+// What the search box looks through: every app, plus every project by name and tech stack.
+const searchIndex: (StartItem & { haystack: string })[] = [
+  ...allItems.map((item) => ({ ...item, subtitle: "App", haystack: item.title.toLowerCase() })),
+  ...projects.map((p) => ({
+    key: `search-${p.id}`,
+    appId: "projects",
+    title: p.title,
+    icon: p.icon ?? apps.projects.icon,
+    subtitle: "Project",
+    haystack: `${p.title} ${p.stack.join(" ")}`.toLowerCase(),
+  })),
+]
+
+// Shared look of every clickable thing in Start: transparent until hovered
+const itemClass =
+  "rounded-control outline-none transition-colors duration-100 hover:bg-subtle-hover active:bg-subtle-pressed focus-fluent"
+
+function SectionHeader({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
-    <div className="w-full overflow-y-auto px-1 py-2 select-none space-y-3">
-      {/* Recently Added */}
-      <div>
-        <h3 className="text-caption text-fg-secondary mb-1 px-2">Recently added</h3>
-        <div className="space-y-0.5">
-          {startMenuData.recentlyAdded.map((app) => (
-            <button
-              key={`recent-${app.id}`}
-              onClick={() => onOpenApp(app.id)}
-              className="flex w-full items-center gap-3 rounded-control px-2 py-1.5 hover:bg-subtle-hover active:bg-subtle-pressed text-left transition-colors duration-100"
-            >
-              <div className={`w-7 h-7 shrink-0 flex items-center justify-center ${app.tileBg}`}>
-                <img src={app.iconSrc} alt="" className="w-4 h-4 object-contain" />
-              </div>
-              <span className="text-body truncate">{app.name}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Most Used */}
-      <div>
-        <h3 className="text-caption text-fg-secondary mb-1 px-2">Most used</h3>
-        <div className="space-y-0.5">
-          {startMenuData.mostUsed.map((app) => (
-            <button
-              key={`most-${app.id}`}
-              onClick={() => onOpenApp(app.id)}
-              className="flex w-full items-center gap-3 rounded-control px-2 py-1.5 hover:bg-subtle-hover active:bg-subtle-pressed text-left transition-colors duration-100"
-            >
-              <div className={`w-7 h-7 shrink-0 flex items-center justify-center ${app.tileBg}`}>
-                <img src={app.iconSrc} alt="" className="w-4 h-4 object-contain" />
-              </div>
-              <span className="text-body truncate">{app.name}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Alphabetical App Sections */}
-      {startMenuData.alphabetical.map((section) => (
-        <div key={section.title}>
-          <div className="text-fg-accent font-semibold px-2 py-0.5 text-caption">{section.title}</div>
-          <div className="space-y-0.5">
-            {section.items.map((app) => (
-              <button
-                key={`alpha-${app.id}`}
-                onClick={() => onOpenApp(app.id)}
-                className="flex w-full items-center gap-3 rounded-control px-2 py-1.5 hover:bg-subtle-hover active:bg-subtle-pressed text-left transition-colors duration-100"
-              >
-                <div className={`w-7 h-7 shrink-0 flex items-center justify-center ${app.tileBg}`}>
-                  <img src={app.iconSrc} alt="" className="w-4 h-4 object-contain" />
-                </div>
-                <span className="text-body truncate">{app.name}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      ))}
+    <div className="flex h-8 items-center justify-between px-8">
+      <h3 className="text-body-strong">{title}</h3>
+      {action}
     </div>
   )
 }
 
-export const StartMenu = forwardRef<StartMenuRef, StartMenuProps>(function StartMenu(
-  { isOpen, onClose, divRef },
-  ref
-) {
-  const { openWindow } = useWindowStore()
-  const rootRef = useRef<HTMLDivElement | null>(null)
-  const searchRef = useRef<HTMLInputElement | null>(null)
-  const [sidebarHovered, setSidebarHovered] = useState(false)
+function ChipButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      className="flex h-6 items-center gap-1 rounded-control border border-stroke-control bg-control px-2 text-caption outline-none transition-colors duration-100 hover:bg-control-hover active:bg-control-pressed focus-fluent"
+    >
+      {children}
+    </button>
+  )
+}
 
-  useImperativeHandle(ref, () => ({
-    focusSearch: () => {
-      if (isOpen) {
-        setTimeout(() => searchRef.current?.focus(), 0)
-      }
-    },
-  }))
+/** A row with a 32px icon, a title and a subtitle: used by Recommended, All apps and search. */
+function ListRow({ item, onOpen }: { item: StartItem; onOpen: (appId: string) => void }) {
+  return (
+    <button onClick={() => onOpen(item.appId)} className={cn(itemClass, "flex h-14 w-full items-center gap-3 px-3 text-left")}>
+      <img src={item.icon} alt="" className="h-8 w-8 shrink-0 object-contain" draggable={false} />
+      <span className="min-w-0">
+        <span className="block truncate text-body">{item.title}</span>
+        {item.subtitle && <span className="block truncate text-caption text-fg-secondary">{item.subtitle}</span>}
+      </span>
+    </button>
+  )
+}
 
-  const handleOpenApp = useCallback(
+export const StartMenu = forwardRef<StartMenuRef, StartMenuProps>(function StartMenu({ isOpen, onClose, divRef }, ref) {
+  const openWindow = useWindowStore((s) => s.openWindow)
+  const searchRef = useRef<HTMLInputElement>(null)
+  const [query, setQuery] = useState("")
+  const [view, setView] = useState<"pinned" | "all">("pinned")
+
+  useImperativeHandle(ref, () => ({ focusSearch: () => searchRef.current?.focus() }))
+
+  // Start always opens on the Pinned page with the cursor in the search box,
+  // so you can press the Start button and just start typing, as in Windows.
+  useEffect(() => {
+    if (!isOpen) return
+    setQuery("")
+    setView("pinned")
+    searchRef.current?.focus()
+  }, [isOpen])
+
+  const handleOpen = useCallback(
     (appId: string) => {
       const app = apps[appId]
-      if (app) {
-        openWindow(app)
-        onClose()
-      }
+      if (!app) return
+      openWindow(app)
+      onClose()
     },
-    [openWindow, onClose]
+    [openWindow, onClose],
   )
 
-  const setRefs = useCallback(
-    (node: HTMLDivElement | null) => {
-      rootRef.current = node
-      if (divRef && "current" in divRef) {
-        ;(divRef as React.MutableRefObject<HTMLDivElement | null>).current = node
-      }
-    },
-    [divRef]
-  )
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return q ? searchIndex.filter((item) => item.haystack.includes(q)).slice(0, 8) : []
+  }, [query])
 
   if (!isOpen) return null
 
+  const searching = query.trim().length > 0
+
   return (
-    <div
-      ref={setRefs}
-      tabIndex={0}
-      className="absolute bottom-[60px] left-3 z-[9998] outline-none font-sans text-fg select-none animate-in fade-in slide-in-from-bottom-4 duration-200 ease-fluent-decelerate"
-      aria-label="Start menu"
-    >
-      <div className="flex h-[640px] w-[640px] max-w-[98vw] overflow-hidden rounded-overlay border border-stroke-surface acrylic shadow-flyout">
-
-        {/* Left Panel */}
-        <div className="flex flex-1 min-w-0">
-          {/* Rail */}
-          <div
-            className={`relative flex flex-col justify-between py-2 transition-all duration-150 z-20 ${
-              sidebarHovered ? "w-[180px] bg-solid-quarternary shadow-flyout" : "w-[48px] bg-transparent"
-            }`}
-            onMouseEnter={() => setSidebarHovered(true)}
-            onMouseLeave={() => setSidebarHovered(false)}
-          >
-            <div className="space-y-1 px-1">
-              <button className="flex h-10 w-full items-center gap-4 rounded-control px-2.5 text-fg hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-100">
-                <Menu className="h-4 w-4 shrink-0" />
-                {sidebarHovered && <span className="text-body-strong">Start</span>}
-              </button>
-
-              <button className="flex h-10 w-full items-center gap-4 rounded-control px-2.5 text-fg hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-100">
-                <div className="flex h-5 w-5 items-center justify-center rounded-full bg-control-hover shrink-0">
-                  <User className="h-3 w-3" />
-                </div>
-                {sidebarHovered && <span className="text-body truncate">User</span>}
-              </button>
-
-              <button
-                onClick={() => handleOpenApp("file-explorer")}
-                className="flex h-10 w-full items-center gap-4 rounded-control px-2.5 text-fg hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-100"
-              >
-                <img src="/icons/system/folder.png" alt="" className="h-4 w-4 shrink-0 object-contain" />
-                {sidebarHovered && <span className="text-body truncate">File Explorer</span>}
-              </button>
-
-              <button
-                onClick={() => handleOpenApp("photos")}
-                className="flex h-10 w-full items-center gap-4 rounded-control px-2.5 text-fg hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-100"
-              >
-                <img src="/icons/system/photos.ico" alt="" className="h-4 w-4 shrink-0 object-contain" />
-                {sidebarHovered && <span className="text-body truncate">Pictures</span>}
-              </button>
-
-              <button
-                onClick={() => handleOpenApp("settings")}
-                className="flex h-10 w-full items-center gap-4 rounded-control px-2.5 text-fg hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-100"
-              >
-                <img src="/icons/system/settings.ico" alt="" className="h-4 w-4 shrink-0 object-contain" />
-                {sidebarHovered && <span className="text-body truncate">Settings</span>}
-              </button>
-            </div>
-
-            <div className="px-1">
-              <button
-                onClick={onClose}
-                className="flex h-10 w-full items-center gap-4 rounded-control px-2.5 text-fg hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-100"
-              >
-                <Power className="h-4 w-4 shrink-0" />
-                {sidebarHovered && <span className="text-body truncate">Power</span>}
-              </button>
-            </div>
-          </div>
-
-          <AppList onOpenApp={handleOpenApp} />
+    // Outer div positions, inner div animates. Both would otherwise fight over `transform`.
+    <div ref={divRef} className="fixed bottom-[60px] left-1/2 z-[9998] -translate-x-1/2">
+      <div
+        role="dialog"
+        aria-label="Start"
+        className={cn(
+          "flex h-[680px] max-h-[calc(100dvh-72px)] w-[642px] max-w-[calc(100vw-24px)] flex-col overflow-hidden",
+          "acrylic rounded-overlay border border-stroke-surface text-fg shadow-flyout select-none",
+          "animate-in fade-in slide-in-from-bottom-8 duration-200 ease-fluent-decelerate",
+        )}
+      >
+        {/* Search */}
+        <div className="px-8 pb-4 pt-8">
+          <label className="flex h-9 cursor-text items-center gap-3 rounded-full border border-stroke-control bg-control px-4 transition-colors duration-100 hover:bg-control-hover focus-within:border-b-brand focus-within:bg-control-input-active">
+            <Search className="h-4 w-4 shrink-0 text-fg-secondary" />
+            <input
+              ref={searchRef}
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && results[0]) handleOpen(results[0].appId)
+              }}
+              placeholder="Search for apps and projects"
+              aria-label="Search"
+              className="w-full bg-transparent text-body outline-none placeholder:text-fg-secondary"
+            />
+          </label>
         </div>
 
-        {/* Right Panel: Live Tiles Container */}
-        <div className="w-[360px] bg-layer p-3 overflow-y-auto space-y-5 border-l border-divider">
+        {/* Body: search results, the full app list, or Pinned + Recommended */}
+        <div className="min-h-0 flex-1 overflow-y-auto pb-4">
+          {searching ? (
+            <>
+              <SectionHeader title="Best match" />
+              <div className="px-6 pt-1">
+                {results.length > 0 ? (
+                  results.map((item) => <ListRow key={item.key} item={item} onOpen={handleOpen} />)
+                ) : (
+                  <p className="px-3 py-6 text-body text-fg-secondary">No results for “{query.trim()}”</p>
+                )}
+              </div>
+            </>
+          ) : view === "all" ? (
+            <>
+              <SectionHeader
+                title="All"
+                action={
+                  <ChipButton onClick={() => setView("pinned")}>
+                    <ChevronLeft className="h-3 w-3" />
+                    Back
+                  </ChipButton>
+                }
+              />
+              <div className="px-6 pt-1">
+                {allItems.map((item) => (
+                  <ListRow key={item.key} item={item} onOpen={handleOpen} />
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <SectionHeader
+                title="Pinned"
+                action={
+                  <ChipButton onClick={() => setView("all")}>
+                    All
+                    <ChevronRight className="h-3 w-3" />
+                  </ChipButton>
+                }
+              />
+              <div className="grid grid-cols-6 px-6 pt-1">
+                {pinnedItems.map((item) => (
+                  <button
+                    key={item.key}
+                    onClick={() => handleOpen(item.appId)}
+                    className={cn(itemClass, "flex h-[84px] flex-col items-center justify-center gap-1.5 px-1")}
+                  >
+                    <img src={item.icon} alt="" className="h-8 w-8 object-contain" draggable={false} />
+                    <span className="w-full truncate text-center text-caption">{item.title}</span>
+                  </button>
+                ))}
+              </div>
 
-          {/* Section 1: Life at a glance */}
-          <div>
-            <h3 className="text-body-strong mb-2">Life at a glance</h3>
-            <div className="grid grid-cols-3 gap-1 auto-rows-[100px]">
-
-              {/* Tile: Calendar (New Year's Eve) */}
-              <div onClick={() => handleOpenApp("calendar")} className="bg-[#0078d7] p-2.5 flex flex-col justify-between hover:outline hover:outline-2 hover:outline-white/60 cursor-pointer transition-all">
-                <div>
-                  <div className="text-[12px] font-medium leading-tight">New Year's Eve</div>
-                  <div className="text-white/80 text-[10px]">Tomorrow all day</div>
+              <div className="pt-6">
+                <SectionHeader title="Recommended" />
+                <div className="grid grid-cols-2 gap-x-2 px-6 pt-1">
+                  {recommendedItems.map((item) => (
+                    <ListRow key={item.key} item={item} onOpen={handleOpen} />
+                  ))}
                 </div>
-                <div className="text-[11px] text-white/90">Friday 30</div>
               </div>
-
-              {/* Tile: Mail (Xbox Live Rewards) - Spans 2 cols */}
-              <div onClick={() => handleOpenApp("mail")} className="col-span-2 bg-[#0078d7] p-2.5 flex flex-col justify-between hover:outline hover:outline-2 hover:outline-white/60 cursor-pointer transition-all">
-                <div>
-                  <div className="text-[12px] font-medium leading-tight">Xbox Live Rewards</div>
-                  <div className="text-white/80 text-[10px]">A deal worthy of a celebration</div>
-                </div>
-                <div className="flex justify-between items-center text-[11px] text-white/90">
-                  <span>Mail</span>
-                  <span className="font-semibold text-xs">2</span>
-                </div>
-              </div>
-
-              {/* Tile: Google Chrome */}
-              <div onClick={() => handleOpenApp("browser")} className="bg-[#0078d7] p-2 flex flex-col items-center justify-center hover:outline hover:outline-2 hover:outline-white/60 cursor-pointer relative transition-all">
-                <img src="/icons/apps/browser.png" alt="Chrome" className="h-8 w-8 object-contain mb-1" />
-                <span className="absolute bottom-1.5 left-2 text-[10px] text-white/90">Google Chrome</span>
-              </div>
-
-              {/* Tile: Photos */}
-              <div onClick={() => handleOpenApp("photos")} className="bg-[#d13438] hover:outline hover:outline-2 hover:outline-white/60 cursor-pointer relative overflow-hidden transition-all group">
-                <div className="absolute inset-0 bg-gradient-to-b from-amber-600 via-amber-700 to-yellow-900" />
-                <span className="absolute bottom-1.5 left-2 text-[10px] text-white font-medium drop-shadow-sm z-10">Photos</span>
-                <Camera className="absolute bottom-1.5 right-2 h-3.5 w-3.5 text-white drop-shadow-sm z-10" />
-              </div>
-
-              {/* Tile: Weather */}
-              <div onClick={() => handleOpenApp("weather")} className="bg-[#0078d7] p-2 flex flex-col items-center justify-center hover:outline hover:outline-2 hover:outline-white/60 cursor-pointer relative transition-all">
-                <Sun className="h-8 w-8 text-white mb-1" />
-                <span className="absolute bottom-1.5 left-2 text-[10px] text-white/90">Weather</span>
-              </div>
-
-              {/* Tile: Skype Preview */}
-              <div onClick={() => handleOpenApp("skype")} className="bg-[#0078d7] p-2 flex flex-col items-center justify-center hover:outline hover:outline-2 hover:outline-white/60 cursor-pointer relative transition-all">
-                <div className="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center text-sm font-bold mb-1">S</div>
-                <span className="absolute bottom-1.5 left-2 text-[10px] text-white/90">Skype Preview</span>
-              </div>
-
-              {/* Tile: Facebook */}
-              <div className="bg-[#3b5998] p-2 flex flex-col items-center justify-center hover:outline hover:outline-2 hover:outline-white/60 cursor-pointer relative transition-all">
-                <span className="text-3xl font-bold text-white mb-1">f</span>
-                <span className="absolute bottom-1.5 left-2 text-[10px] text-white/90">Facebook</span>
-              </div>
-
-              {/* Tile: Twitter */}
-              <div className="bg-[#1da1f2] hover:outline hover:outline-2 hover:outline-white/60 cursor-pointer relative overflow-hidden transition-all">
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-                <span className="absolute bottom-1.5 left-2 text-[10px] text-white font-medium z-10">Twitter</span>
-                <span className="absolute bottom-1.5 right-2 text-white font-bold text-[10px] z-10">🐦</span>
-              </div>
-
-              {/* Tile: Store - Spans 2 cols */}
-              <div onClick={() => handleOpenApp("store")} className="col-span-2 bg-[#0078d7] p-2 flex flex-col items-center justify-center hover:outline hover:outline-2 hover:outline-white/60 cursor-pointer relative transition-all">
-                <ShoppingBag className="h-9 w-9 text-white mb-1" />
-                <span className="absolute bottom-1.5 left-2 text-[10px] text-white/90">Store</span>
-              </div>
-
-              {/* Tile: Minecraft */}
-              <div className="bg-[#107c10] hover:outline hover:outline-2 hover:outline-white/60 cursor-pointer relative overflow-hidden transition-all">
-                <div className="absolute inset-0 bg-[#3a2214] opacity-90" />
-
-                <div className="absolute top-0 left-0 right-0 h-4 bg-[#107c10] flex items-center px-1 gap-1 z-10">
-                  <Gamepad2 className="w-3 h-3 text-white" />
-                  <span className="text-[8px] font-bold tracking-tight text-white uppercase">Xbox Live</span>
-                </div>
-
-                <div className="absolute inset-0 flex items-center justify-center z-10 px-1 mt-2">
-                  <span className="font-extrabold text-xs tracking-wider text-white drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)] border border-black/40 px-1 bg-black/30">
-                    MINECRAFT
-                  </span>
-                </div>
-
-                <span className="absolute bottom-1.5 left-2 text-[10px] text-white/90 z-10">Minecraft</span>
-              </div>
-
-            </div>
-          </div>
-
-          {/* Section 2: Play and explore */}
-          <div>
-            <h3 className="text-body-strong mb-2">Play and explore</h3>
-            <div className="grid grid-cols-3 gap-1 auto-rows-[100px]">
-
-              {/* Tile: Xbox */}
-              <div className="bg-[#107c10] p-2 flex flex-col items-center justify-center hover:outline hover:outline-2 hover:outline-white/60 cursor-pointer relative transition-all">
-                <Gamepad2 className="h-9 w-9 text-white mb-1" />
-                <span className="absolute bottom-1.5 left-2 text-[10px] text-white/90">Xbox</span>
-              </div>
-
-              {/* Tile: Groove Music */}
-              <div className="bg-[#0078d7] p-2 flex flex-col items-center justify-center hover:outline hover:outline-2 hover:outline-white/60 cursor-pointer relative transition-all">
-                <Music className="h-8 w-8 text-white mb-1" />
-                <span className="absolute bottom-1.5 left-2 text-[10px] text-white/90">Groove Music</span>
-              </div>
-
-              {/* Tile: Movies & TV */}
-              <div className="bg-[#0078d7] p-2 flex flex-col items-center justify-center hover:outline hover:outline-2 hover:outline-white/60 cursor-pointer relative transition-all">
-                <Tv className="h-8 w-8 text-white mb-1" />
-                <span className="absolute bottom-1.5 left-2 text-[10px] text-white/90">Movies & TV</span>
-              </div>
-
-            </div>
-          </div>
-
+            </>
+          )}
         </div>
 
+        {/* Footer: account on the left, power on the right, on a slightly darker strip */}
+        <div className="flex h-16 shrink-0 items-center justify-between border-t border-divider bg-black/20 px-12">
+          <button onClick={() => handleOpen("about")} className={cn(itemClass, "flex h-10 items-center gap-3 px-3")}>
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-control-hover">
+              <User className="h-4 w-4" />
+            </span>
+            <span className="text-caption">{profile.name}</span>
+          </button>
+          <button onClick={onClose} aria-label="Power" className={cn(itemClass, "flex h-10 w-10 items-center justify-center")}>
+            <Power className="h-4 w-4" />
+          </button>
+        </div>
       </div>
     </div>
   )

@@ -67,7 +67,7 @@ export function FullScreenView({
       <div className="absolute top-4 right-4 opacity-0 hover:opacity-100 transition-opacity">
         <button
           onClick={onExitFullScreen}
-          className="p-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 transition-colors text-white"
+          className="p-2 rounded-overlay bg-control hover:bg-control-hover border border-stroke-surface transition-colors text-fg"
           title="Exit full-screen (Esc)"
         >
           <X size={24} />
@@ -79,7 +79,7 @@ export function FullScreenView({
         <button
           onClick={() => onNavigate('prev')}
           disabled={!canNavigatePrev}
-          className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-50 disabled:cursor-not-allowed border border-white/20 transition-colors text-white"
+          className="px-4 py-2 rounded-overlay bg-control hover:bg-control-hover disabled:opacity-50 disabled:cursor-not-allowed border border-stroke-surface transition-colors text-fg"
           title="Previous image"
         >
           ← Prev
@@ -87,7 +87,7 @@ export function FullScreenView({
         <button
           onClick={() => onNavigate('next')}
           disabled={!canNavigateNext}
-          className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-50 disabled:cursor-not-allowed border border-white/20 transition-colors text-white"
+          className="px-4 py-2 rounded-overlay bg-control hover:bg-control-hover disabled:opacity-50 disabled:cursor-not-allowed border border-stroke-surface transition-colors text-fg"
           title="Next image"
         >
           Next →
@@ -95,12 +95,12 @@ export function FullScreenView({
       </div>
 
       {/* Zoom level indicator - visible on hover */}
-      <div className="absolute bottom-4 right-4 opacity-0 hover:opacity-100 transition-opacity bg-black/70 px-3 py-2 rounded text-white text-sm">
+      <div className="absolute bottom-4 right-4 opacity-0 hover:opacity-100 transition-opacity bg-black/70 px-3 py-2 rounded-control text-fg text-sm">
         {Math.round(zoomLevel * 100)}%
       </div>
 
       {/* Keyboard shortcuts hint - visible on hover */}
-      <div className="absolute top-4 left-4 opacity-0 hover:opacity-100 transition-opacity bg-black/70 px-3 py-2 rounded text-white text-xs space-y-1">
+      <div className="absolute top-4 left-4 opacity-0 hover:opacity-100 transition-opacity bg-black/70 px-3 py-2 rounded-control text-fg text-xs space-y-1">
         <div>Esc: Exit</div>
         <div>←/→: Navigate</div>
         <div>Scroll: Zoom</div>

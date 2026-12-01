@@ -51,7 +51,7 @@ const registry: Record<string, (ctx: RenderContext) => ReactNode> = {
 }
 
 function Placeholder({ message }: { message: string }) {
-  return <div className="flex h-full items-center justify-center text-white/50">{message}</div>
+  return <div className="flex h-full items-center justify-center text-fg-tertiary">{message}</div>
 }
 
 interface AppRendererProps {
