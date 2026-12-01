@@ -4,6 +4,44 @@
  */
 
 /* ================================
+   FLUENT MATERIALS + FOCUS
+   Declared with @utility (not as plain classes) so Tailwind puts them in its
+   utilities layer: variants work (`hover:acrylic`, `md:mica`) and other
+   utilities can still override them. A plain `.mica {}` class is unlayered,
+   and unlayered CSS always beats Tailwind utilities.
+   ================================ */
+
+/* Mica: long-lived surfaces (the active window, its title bar) */
+@utility mica {
+  background-color: var(--fl-mica-tint);
+  backdrop-filter: blur(60px) saturate(125%);
+  -webkit-backdrop-filter: blur(60px) saturate(125%);
+}
+
+/* Mica Alt: a darker Mica (taskbar, tabbed title bars) */
+@utility mica-alt {
+  background-color: var(--fl-mica-alt-tint);
+  backdrop-filter: blur(60px) saturate(125%);
+  -webkit-backdrop-filter: blur(60px) saturate(125%);
+}
+
+/* Acrylic: transient surfaces (menus, Start, flyouts, tooltips) */
+@utility acrylic {
+  background-color: var(--fl-acrylic-tint);
+  backdrop-filter: blur(var(--fl-acrylic-blur)) saturate(125%);
+  -webkit-backdrop-filter: blur(var(--fl-acrylic-blur)) saturate(125%);
+}
+
+/* Fluent focus visual: 2px white outer ring with a 1px dark inner ring, keyboard only */
+@utility focus-fluent {
+  &:focus-visible {
+    outline: 2px solid var(--fl-stroke-focus-outer);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px var(--fl-stroke-focus-inner);
+  }
+}
+
+/* ================================
    SURFACE UTILITIES
    ================================ */
 
@@ -33,7 +71,7 @@
 
 /* Overlay surface with backdrop blur (start menu, modals) */
 .win-overlay {
-  background: linear-gradient(to bottom right, rgba(20, 21, 26, 0.94), rgba(10, 11, 14, 0.96));
+  background-color: var(--fl-acrylic-tint);
   backdrop-filter: blur(var(--win-blur-md));
   -webkit-backdrop-filter: blur(var(--win-blur-md));
 }
@@ -270,20 +308,20 @@
 }
 
 .win-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--fl-scrollbar-thumb);
   border-radius: 4px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 
 .win-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--fl-scrollbar-thumb-hover);
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 
 .win-scrollbar::-webkit-scrollbar-thumb:active {
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--fl-scrollbar-thumb-hover);
   border: 2px solid transparent;
   background-clip: padding-box;
 }
@@ -305,7 +343,7 @@
 }
 
 .win-scrollbar-auto:hover::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--fl-scrollbar-thumb);
 }
 
 /* ================================
@@ -386,7 +424,7 @@
 /* Accent button */
 .win-button-accent {
   background-color: var(--win-accent-primary);
-  color: #000;
+  color: var(--fl-text-on-accent);
   border-color: var(--win-accent-primary);
 }
 
@@ -431,12 +469,12 @@
 
 /* Menu container */
 .win-menu {
-  background: linear-gradient(to bottom right, rgba(20, 21, 26, 0.94), rgba(10, 11, 14, 0.96));
+  background-color: var(--fl-acrylic-tint);
   backdrop-filter: blur(var(--win-blur-md));
   -webkit-backdrop-filter: blur(var(--win-blur-md));
-  border: 1px solid var(--win-border-default);
-  border-radius: var(--win-radius-xl);
-  box-shadow: var(--win-shadow-popup);
+  border: 1px solid var(--fl-stroke-flyout);
+  border-radius: var(--fl-radius-overlay);
+  box-shadow: var(--fl-shadow-16);
   overflow: hidden;
 }
 
@@ -470,10 +508,10 @@
   left: 0;
   right: 0;
   height: 48px;
-  background-color: rgba(20, 20, 20, 0.85);
-  border-top: 1px solid var(--win-border-subtle);
-  backdrop-filter: blur(var(--win-blur-sm));
-  -webkit-backdrop-filter: blur(var(--win-blur-sm));
+  background-color: var(--fl-mica-alt-tint);
+  border-top: 1px solid var(--fl-stroke-divider);
+  backdrop-filter: blur(60px);
+  -webkit-backdrop-filter: blur(60px);
   display: flex;
   align-items: center;
   z-index: 9999;

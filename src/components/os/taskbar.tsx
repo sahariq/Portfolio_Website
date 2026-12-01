@@ -34,7 +34,7 @@ function ClockStandard() {
   const dateString = `${time.getMonth() + 1}/${time.getDate()}/${time.getFullYear()}`
 
   return (
-    <div className="flex flex-col items-center justify-center text-[11px] leading-tight text-white/90 font-sans tracking-tight select-none">
+    <div className="flex flex-col items-end justify-center text-caption text-fg select-none">
       <span>{timeString}</span>
       <span>{dateString}</span>
     </div>
@@ -48,7 +48,7 @@ function Tooltip({ children, label }: { children: React.ReactNode; label: string
     <div className="relative h-full" onMouseEnter={() => setShow(true)} onMouseLeave={() => setShow(false)} suppressHydrationWarning>
       {children}
       {show && (
-        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-[#2d2d2d] text-white/90 text-[11px] rounded-[2px] whitespace-nowrap border border-white/10 shadow-lg pointer-events-none z-[10000]">
+        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 acrylic text-fg text-caption rounded-control whitespace-nowrap border border-stroke-flyout shadow-tooltip pointer-events-none z-[10000]">
           {label}
         </div>
       )}
@@ -82,9 +82,9 @@ function TaskbarIconButton({
         onContextMenu={onContextMenu}
         data-window-id={dataWindowId}
         className={cn(
-          "relative flex h-full w-12 items-center justify-center transition-colors duration-75 shrink-0",
-          "hover:bg-white/10 active:bg-white/20",
-          isActive && "bg-white/10",
+          "relative flex h-10 w-10 mx-0.5 items-center justify-center rounded-control transition-colors duration-100 shrink-0",
+          "hover:bg-subtle-hover active:bg-subtle-pressed",
+          isActive && "bg-subtle-hover",
           className,
         )}
         aria-label={label}
@@ -93,8 +93,10 @@ function TaskbarIconButton({
         {hasIndicator && (
           <div
             className={cn(
-              "absolute bottom-0 left-1 right-1 h-[2px] transition-all",
-              isActive ? "bg-[#0078d7]" : "bg-white/50",
+              // Windows 11 running indicator: a short pill that widens and takes the
+              // accent colour when the app is focused
+              "absolute bottom-0 left-1/2 h-[3px] -translate-x-1/2 rounded-full transition-all duration-200 ease-fluent-decelerate",
+              isActive ? "w-4 bg-brand" : "w-1.5 bg-fg-tertiary",
             )}
           />
         )}
@@ -218,11 +220,11 @@ export function Taskbar() {
           if ((e.target as HTMLElement).closest("input, textarea")) return
           onTaskbarContextMenu(e)
         }}
-        className="fixed bottom-0 left-0 right-0 h-10 bg-[#10141d] border-t border-white/5 flex items-center justify-between z-[9999] select-none text-white text-xs"
+        className="fixed bottom-0 left-0 right-0 h-12 mica-alt border-t border-divider flex items-center justify-between z-[9999] select-none text-fg text-caption"
         suppressHydrationWarning
       >
         {/* Left Section: Start + Search + Cortana + Task View + Apps */}
-        <div className="flex items-center h-full flex-1 min-w-0" suppressHydrationWarning>
+        <div className="flex items-center h-full flex-1 min-w-0 pl-1" suppressHydrationWarning>
           
           {/* Windows Start Button */}
           <button
@@ -233,8 +235,9 @@ export function Taskbar() {
               toggleStartMenu()
             }}
             className={cn(
-              "flex h-full w-12 items-center justify-center transition-colors hover:bg-white/10 active:bg-white/20 shrink-0",
-              startMenuOpen && "bg-[#0078d7]"
+              "flex h-10 w-10 mx-0.5 items-center justify-center rounded-control transition-colors duration-100 shrink-0",
+              "hover:bg-subtle-hover active:bg-subtle-pressed",
+              startMenuOpen && "bg-subtle-hover"
             )}
             aria-label="Start"
           >
@@ -245,12 +248,12 @@ export function Taskbar() {
             />
           </button>
 
-          {/* Windows 10 White Search Input Box */}
-          <div className="hidden sm:flex items-center h-full w-[240px] bg-white text-slate-800 px-3 gap-2 shrink-0">
-            <Search className="h-4 w-4 text-slate-500 shrink-0" />
+          {/* Search box: the Windows 11 pill */}
+          <div className="hidden sm:flex items-center h-8 w-[220px] mx-1 rounded-full bg-control border border-stroke-control hover:bg-control-hover focus-within:bg-control-input-active px-3 gap-2 shrink-0 transition-colors duration-100">
+            <Search className="h-4 w-4 text-fg-secondary shrink-0" />
             <input
               type="text"
-              placeholder="Type here to search"
+              placeholder="Search"
               onFocus={() => {
                 if (!startMenuOpen) {
                   toggleStartMenu()
@@ -259,7 +262,7 @@ export function Taskbar() {
                   }, 50)
                 }
               }}
-              className="bg-transparent border-none outline-none text-xs text-slate-800 placeholder-slate-500 w-full font-normal"
+              className="bg-transparent border-none outline-none text-body text-fg placeholder:text-fg-secondary w-full"
             />
           </div>
 
@@ -267,7 +270,7 @@ export function Taskbar() {
           <button 
             aria-label="Cortana"
             onClick={playClick}
-            className="flex h-full w-10 items-center justify-center hover:bg-white/10 transition-colors shrink-0"
+            className="flex h-10 w-10 mx-0.5 items-center justify-center rounded-control hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-100 shrink-0"
           >
             <img 
               src="/icons/system/cortana.png" 
@@ -280,9 +283,9 @@ export function Taskbar() {
           <button 
             aria-label="Task View"
             onClick={playClick}
-            className="flex h-full w-10 items-center justify-center hover:bg-white/10 transition-colors shrink-0"
+            className="flex h-10 w-10 mx-0.5 items-center justify-center rounded-control hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-100 shrink-0"
           >
-            <svg viewBox="0 0 16 16" className="h-4 w-4 fill-white">
+            <svg viewBox="0 0 16 16" className="h-4 w-4 fill-fg">
               <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h11A1.5 1.5 0 0 1 15 2.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 13.5v-11zM2.5 2a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5h11a.5.5 0 0 0 .5-.5v-11a.5.5 0 0 0-.5-.5h-11z" />
               <path d="M4 4h3v8H4V4zm5 0h3v8H9V4z" />
             </svg>
@@ -335,38 +338,38 @@ export function Taskbar() {
         </div>
 
         {/* Right Section: System Tray */}
-        <div className="flex items-center h-full shrink-0 gap-0.5 px-1" suppressHydrationWarning>
+        <div className="flex items-center h-full shrink-0 gap-0.5 pl-1" suppressHydrationWarning>
           
-          <button aria-label="Show hidden icons" className="h-full px-1.5 hover:bg-white/10 transition-colors flex items-center justify-center">
-            <ChevronUp className="h-3.5 w-3.5 text-white/90" />
+          <button aria-label="Show hidden icons" className="h-10 px-2 rounded-control hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-100 flex items-center justify-center">
+            <ChevronUp className="h-3.5 w-3.5 text-fg" />
           </button>
 
-          <button aria-label="Wi-Fi" className="h-full px-1.5 hover:bg-white/10 transition-colors flex items-center justify-center">
-            <Wifi className="h-3.5 w-3.5 text-white/90" />
+          <button aria-label="Wi-Fi" className="h-10 px-2 rounded-control hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-100 flex items-center justify-center">
+            <Wifi className="h-3.5 w-3.5 text-fg" />
           </button>
 
-          <button aria-label="Volume" className="h-full px-1.5 hover:bg-white/10 transition-colors flex items-center justify-center">
-            <Volume2 className="h-3.5 w-3.5 text-white/90" />
+          <button aria-label="Volume" className="h-10 px-2 rounded-control hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-100 flex items-center justify-center">
+            <Volume2 className="h-3.5 w-3.5 text-fg" />
           </button>
 
-          <button aria-label="Battery" className="h-full px-1.5 hover:bg-white/10 transition-colors flex items-center justify-center">
-            <Battery className="h-3.5 w-3.5 text-white/90" />
+          <button aria-label="Battery" className="h-10 px-2 rounded-control hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-100 flex items-center justify-center">
+            <Battery className="h-3.5 w-3.5 text-fg" />
           </button>
 
           {/* Clock */}
-          <div className="h-full px-2 hover:bg-white/10 transition-colors flex items-center justify-center cursor-default">
+          <div className="h-10 px-2 rounded-control hover:bg-subtle-hover transition-colors duration-100 flex items-center justify-center cursor-default">
             <ClockStandard />
           </div>
 
           {/* Action Center / Notifications */}
-          <button aria-label="Action Center" className="h-full px-2 hover:bg-white/10 transition-colors flex items-center justify-center">
-            <MessageSquare className="h-3.5 w-3.5 text-white/90" />
+          <button aria-label="Action Center" className="h-10 px-2 rounded-control hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-100 flex items-center justify-center">
+            <MessageSquare className="h-3.5 w-3.5 text-fg" />
           </button>
 
           {/* Show Desktop Sliver */}
           <div 
             title="Peek at desktop"
-            className="h-full w-[4px] border-l border-white/20 hover:bg-white/30 transition-colors cursor-pointer ml-0.5"
+            className="h-full w-[6px] border-l border-divider hover:bg-subtle-hover transition-colors cursor-pointer ml-1"
           />
         </div>
 

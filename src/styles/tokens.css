@@ -1,140 +1,225 @@
 /*
- * Windows Dark UI Design System - Tokens
- * All design tokens for the OS-like portfolio
+ * Fluent design tokens (Windows 11, dark theme)
+ *
+ * Values come from WinUI 3's dark-theme resources, the same ones Windows 11 apps use
+ * (e.g. TextFillColorSecondary, ControlFillColorDefault, SubtleFillColorSecondary).
+ * Where WinUI has no CSS equivalent (shadows, motion), Fluent 2 web values are used.
+ *
+ * How to use them: prefer the Tailwind classes generated in the @theme block at the
+ * bottom (e.g. `bg-subtle-hover`, `text-fg-secondary`, `rounded-overlay`,
+ * `shadow-flyout`) over raw hex values or `white/NN` opacities. One change here then
+ * restyles the whole desktop.
  */
 
 :root {
-  /* ================================
-     COLOR TOKENS - Background Layers
-     ================================ */
-  --win-bg-base: #0a0a0a; /* Deepest background (desktop) */
-  --win-bg-layer-1: #141414; /* Primary surface (window body) */
-  --win-bg-layer-2: #1c1c1c; /* Secondary surface (panels, cards) */
-  --win-bg-layer-3: #242424; /* Elevated surface (titlebar, menus) */
-  --win-bg-layer-4: #2c2c2c; /* Highest elevation (dropdowns, tooltips) */
+  /* ================================================================
+     TEXT  (TextFillColor*)
+     ================================================================ */
+  --fl-text-primary: #ffffff;
+  --fl-text-secondary: rgba(255, 255, 255, 0.786);
+  --fl-text-tertiary: rgba(255, 255, 255, 0.544);
+  --fl-text-disabled: rgba(255, 255, 255, 0.363);
+  --fl-text-accent: #99ebff; /* AccentTextFillColorPrimary: links, accent text */
+  --fl-text-on-accent: #000000; /* TextOnAccentFillColorPrimary: text on accent buttons */
 
-  /* Surface variants */
-  --win-surface-default: #1a1a1a; /* Default window/panel background */
-  --win-surface-card: #202020; /* Cards, list items */
-  --win-surface-input: #1e1e1e; /* Input fields, text areas */
-  --win-surface-overlay: rgba(0, 0, 0, 0.5); /* Modal/overlay backdrop */
+  /* ================================================================
+     ACCENT  (default Windows blue, dark-theme variant)
+     ================================================================ */
+  --fl-accent: #60cdff; /* AccentFillColorDefault */
+  --fl-accent-hover: rgba(96, 205, 255, 0.9); /* AccentFillColorSecondary */
+  --fl-accent-pressed: rgba(96, 205, 255, 0.8); /* AccentFillColorTertiary */
+  --fl-accent-subtle: rgba(96, 205, 255, 0.12); /* selection / indicator backgrounds */
 
-  /* ================================
-     COLOR TOKENS - Borders
-     ================================ */
-  --win-border-subtle: rgba(255, 255, 255, 0.06); /* Subtle dividers */
-  --win-border-default: rgba(255, 255, 255, 0.08); /* Default borders */
-  --win-border-strong: rgba(255, 255, 255, 0.12); /* Strong borders (active) */
-  --win-border-focused: rgba(255, 255, 255, 0.15); /* Focus state borders */
+  /* ================================================================
+     BACKGROUNDS
+     ================================================================ */
+  /* Solid backgrounds (SolidBackgroundFillColor*) */
+  --fl-solid-base: #202020; /* window / app background (Mica fallback) */
+  --fl-solid-secondary: #1c1c1c;
+  --fl-solid-tertiary: #282828;
+  --fl-solid-quarternary: #2c2c2c; /* flyouts, tooltips (Acrylic fallback) */
+  --fl-solid-base-alt: #0a0a0a; /* deepest: behind everything */
 
-  /* ================================
-     COLOR TOKENS - Text
-     ================================ */
-  --win-text-primary: rgba(255, 255, 255, 0.95); /* Primary text */
-  --win-text-secondary: rgba(255, 255, 255, 0.75); /* Secondary text */
-  --win-text-tertiary: rgba(255, 255, 255, 0.55); /* Muted/disabled text */
-  --win-text-placeholder: rgba(255, 255, 255, 0.35); /* Placeholder text */
-  --win-text-disabled: rgba(255, 255, 255, 0.25); /* Disabled text */
+  /* Layers sit on top of Mica, e.g. the content area of Settings or Explorer */
+  --fl-layer: rgba(58, 58, 58, 0.3); /* LayerFillColorDefault */
+  --fl-layer-alt: rgba(255, 255, 255, 0.0512); /* LayerFillColorAlt */
 
-  /* ================================
-     COLOR TOKENS - Accents
-     ================================ */
-  --win-accent-primary: #60cdff; /* Windows blue accent */
-  --win-accent-hover: #7fd7ff; /* Accent hover state */
-  --win-accent-pressed: #4fc3ff; /* Accent pressed state */
-  --win-accent-subtle: rgba(96, 205, 255, 0.12); /* Subtle accent background */
-  --win-accent-border: rgba(96, 205, 255, 0.4); /* Accent border */
+  /* Cards (CardBackgroundFillColor*) */
+  --fl-card: rgba(255, 255, 255, 0.0512);
+  --fl-card-secondary: rgba(255, 255, 255, 0.0326);
 
-  /* Semantic colors */
-  --win-danger: #ff6b6b; /* Destructive actions */
-  --win-danger-hover: #c42b1c; /* Close button hover */
-  --win-success: #6bcb77; /* Success states */
-  --win-warning: #ffd93d; /* Warning states */
+  /* Controls: buttons, inputs (ControlFillColor*) */
+  --fl-control: rgba(255, 255, 255, 0.0605);
+  --fl-control-hover: rgba(255, 255, 255, 0.0837);
+  --fl-control-pressed: rgba(255, 255, 255, 0.0326);
+  --fl-control-disabled: rgba(255, 255, 255, 0.0419);
+  --fl-control-input-active: rgba(30, 30, 30, 0.7); /* focused text box */
 
-  /* ================================
-     COLOR TOKENS - Hover/Interactive
-     ================================ */
-  --win-hover-light: rgba(255, 255, 255, 0.06); /* Light hover overlay */
-  --win-hover-medium: rgba(255, 255, 255, 0.08); /* Medium hover overlay */
-  --win-hover-strong: rgba(255, 255, 255, 0.12); /* Strong hover overlay */
-  --win-active: rgba(255, 255, 255, 0.1); /* Active/pressed state */
-  --win-selected: rgba(255, 255, 255, 0.08); /* Selected item background */
+  /* Subtle: transparent until hovered: list items, title-bar and toolbar buttons
+     (SubtleFillColor*) */
+  --fl-subtle-hover: rgba(255, 255, 255, 0.0605);
+  --fl-subtle-pressed: rgba(255, 255, 255, 0.0419);
 
-  /* ================================
-     RADIUS TOKENS
-     ================================ */
-  --win-radius-xs: 4px; /* Small elements (checkboxes, badges) */
-  --win-radius-sm: 6px; /* Buttons, inputs */
-  --win-radius-md: 8px; /* Cards, list items */
-  --win-radius-lg: 10px; /* Panels, dialogs */
-  --win-radius-xl: 12px; /* Windows, menus */
-  --win-radius-2xl: 16px; /* Overlays, modals */
-  --win-radius-full: 9999px; /* Pills, circular elements */
+  /* Smoke: dims the page behind a dialog (SmokeFillColorDefault) */
+  --fl-smoke: rgba(0, 0, 0, 0.3);
 
-  /* ================================
-     SHADOW TOKENS
-     ================================ */
-  /* Window shadows - large, diffused, creates depth */
-  --win-shadow-window: 0 2px 4px rgba(0, 0, 0, 0.2), 0 8px 16px rgba(0, 0, 0, 0.25), 0 24px 48px rgba(0, 0, 0, 0.35);
+  /* Scrollbar thumb (ControlStrongFillColorDefault, dimmed at rest like the
+     collapsed Windows 11 scrollbar) */
+  --fl-scrollbar-thumb: rgba(255, 255, 255, 0.36);
+  --fl-scrollbar-thumb-hover: rgba(255, 255, 255, 0.544);
 
-  --win-shadow-window-active: 0 4px 8px rgba(0, 0, 0, 0.25), 0 16px 32px rgba(0, 0, 0, 0.35), 0 32px 64px
-    rgba(0, 0, 0, 0.45);
+  /* ================================================================
+     STROKES
+     ================================================================ */
+  --fl-stroke-control: rgba(255, 255, 255, 0.0698); /* ControlStrokeColorDefault */
+  --fl-stroke-control-strong: rgba(255, 255, 255, 0.544); /* ControlStrongStrokeColorDefault: checkbox, radio */
+  --fl-stroke-card: rgba(0, 0, 0, 0.1); /* CardStrokeColorDefault */
+  --fl-stroke-surface: rgba(117, 117, 117, 0.4); /* SurfaceStrokeColorDefault: window edges */
+  --fl-stroke-flyout: rgba(0, 0, 0, 0.2); /* SurfaceStrokeColorFlyout: menus */
+  --fl-stroke-divider: rgba(255, 255, 255, 0.0837); /* DividerStrokeColorDefault */
+  --fl-stroke-focus-outer: #ffffff; /* FocusStrokeColorOuter */
+  --fl-stroke-focus-inner: rgba(0, 0, 0, 0.7); /* FocusStrokeColorInner */
 
-  /* Panel shadows - medium, for menus and dropdowns */
-  --win-shadow-panel: 0 2px 8px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.3);
+  /* ================================================================
+     STATUS  (SystemFillColor*)
+     ================================================================ */
+  --fl-critical: #ff99a4;
+  --fl-critical-bg: #442726;
+  --fl-success: #6ccb5f;
+  --fl-success-bg: #393d1b;
+  --fl-caution: #fce100;
+  --fl-caution-bg: #433519;
+  --fl-close-hover: #c42b1c; /* title-bar Close button */
 
-  /* Hover shadows - subtle elevation on hover */
-  --win-shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.15), 0 4px 12px rgba(0, 0, 0, 0.2);
+  /* ================================================================
+     MATERIALS
+     Mica: the tinted, wallpaper-aware background of windows and title bars.
+     Acrylic: frosted glass for transient surfaces (menus, Start, flyouts).
+     CSS can't sample the wallpaper like Windows does, so both are approximated
+     with a translucent tint plus backdrop blur. See .mica / .acrylic in win.css.
+     ================================================================ */
+  --fl-mica-tint: rgba(32, 32, 32, 0.86);
+  --fl-mica-alt-tint: rgba(10, 10, 10, 0.78); /* MicaAlt: tabbed title bars, taskbar */
+  --fl-acrylic-tint: rgba(44, 44, 44, 0.8);
+  --fl-acrylic-blur: 30px;
 
-  /* Popup shadows - for tooltips, context menus */
-  --win-shadow-popup: 0 4px 16px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.4);
+  /* ================================================================
+     SHAPE  (ControlCornerRadius / OverlayCornerRadius)
+     ================================================================ */
+  --fl-radius-control: 4px; /* buttons, inputs, list items */
+  --fl-radius-overlay: 8px; /* windows, menus, flyouts, dialogs, cards */
 
-  /* Inset shadow for pressed states */
+  /* ================================================================
+     ELEVATION  (Fluent 2 dark shadows: ambient + key light)
+     ================================================================ */
+  --fl-shadow-2: 0 0 2px rgba(0, 0, 0, 0.24), 0 1px 2px rgba(0, 0, 0, 0.28); /* cards */
+  --fl-shadow-4: 0 0 2px rgba(0, 0, 0, 0.24), 0 2px 4px rgba(0, 0, 0, 0.28); /* tooltips */
+  --fl-shadow-8: 0 0 2px rgba(0, 0, 0, 0.24), 0 4px 8px rgba(0, 0, 0, 0.28);
+  --fl-shadow-16: 0 0 2px rgba(0, 0, 0, 0.24), 0 8px 16px rgba(0, 0, 0, 0.28); /* menus, flyouts */
+  --fl-shadow-28: 0 0 8px rgba(0, 0, 0, 0.24), 0 14px 28px rgba(0, 0, 0, 0.28); /* inactive window */
+  --fl-shadow-64: 0 0 8px rgba(0, 0, 0, 0.24), 0 32px 64px rgba(0, 0, 0, 0.28); /* active window, dialogs */
+
+  /* ================================================================
+     TYPOGRAPHY  (Windows 11 type ramp)
+     ================================================================ */
+  --fl-font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --fl-font-mono: "Cascadia Code", "Cascadia Mono", "Consolas", monospace;
+
+  /* ================================================================
+     MOTION  (Fluent 2)
+     ================================================================ */
+  --fl-duration-faster: 100ms;
+  --fl-duration-fast: 150ms;
+  --fl-duration-normal: 200ms;
+  --fl-duration-slow: 300ms;
+  --fl-ease-decelerate: cubic-bezier(0, 0, 0, 1); /* things entering */
+  --fl-ease-accelerate: cubic-bezier(1, 0, 1, 1); /* things leaving */
+  --fl-ease-standard: cubic-bezier(0.33, 0, 0.67, 1); /* things moving */
+
+  /* ================================================================
+     LEGACY ALIASES
+     The original --win-* names, now pointing at Fluent values, so win.css and
+     the shadcn mapping in globals.css keep working. Prefer --fl-* in new code.
+     ================================================================ */
+  --win-bg-base: var(--fl-solid-base-alt);
+  --win-bg-layer-1: var(--fl-solid-secondary);
+  --win-bg-layer-2: var(--fl-solid-base);
+  --win-bg-layer-3: var(--fl-solid-tertiary);
+  --win-bg-layer-4: var(--fl-solid-quarternary);
+  --win-surface-default: var(--fl-solid-base);
+  --win-surface-card: var(--fl-solid-tertiary);
+  --win-surface-input: var(--fl-control-input-active);
+  --win-surface-overlay: var(--fl-smoke);
+
+  --win-border-subtle: var(--fl-stroke-control);
+  --win-border-default: var(--fl-stroke-divider);
+  --win-border-strong: var(--fl-stroke-surface);
+  --win-border-focused: var(--fl-stroke-control-strong);
+
+  --win-text-primary: var(--fl-text-primary);
+  --win-text-secondary: var(--fl-text-secondary);
+  --win-text-tertiary: var(--fl-text-tertiary);
+  --win-text-placeholder: var(--fl-text-tertiary);
+  --win-text-disabled: var(--fl-text-disabled);
+
+  --win-accent-primary: var(--fl-accent);
+  --win-accent-hover: var(--fl-accent-hover);
+  --win-accent-pressed: var(--fl-accent-pressed);
+  --win-accent-subtle: var(--fl-accent-subtle);
+  --win-accent-border: var(--fl-accent);
+
+  --win-danger: var(--fl-critical);
+  --win-danger-hover: var(--fl-close-hover);
+  --win-success: var(--fl-success);
+  --win-warning: var(--fl-caution);
+
+  --win-hover-light: var(--fl-subtle-pressed);
+  --win-hover-medium: var(--fl-subtle-hover);
+  --win-hover-strong: var(--fl-control-hover);
+  --win-active: var(--fl-subtle-pressed);
+  --win-selected: var(--fl-subtle-hover);
+
+  --win-radius-xs: var(--fl-radius-control);
+  --win-radius-sm: var(--fl-radius-control);
+  --win-radius-md: var(--fl-radius-overlay);
+  --win-radius-lg: var(--fl-radius-overlay);
+  --win-radius-xl: var(--fl-radius-overlay);
+  --win-radius-2xl: var(--fl-radius-overlay);
+  --win-radius-full: 9999px;
+
+  --win-shadow-window: var(--fl-shadow-28);
+  --win-shadow-window-active: var(--fl-shadow-64);
+  --win-shadow-panel: var(--fl-shadow-16);
+  --win-shadow-hover: var(--fl-shadow-8);
+  --win-shadow-popup: var(--fl-shadow-16);
   --win-shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+  --win-shadow-focus: 0 0 0 2px var(--fl-stroke-focus-outer);
 
-  /* Focus ring shadow */
-  --win-shadow-focus: 0 0 0 2px var(--win-accent-subtle);
+  --win-blur-none: 0;
+  --win-blur-sm: 8px;
+  --win-blur-md: var(--fl-acrylic-blur);
+  --win-blur-lg: 40px;
+  --win-blur-xl: 60px;
 
-  /* ================================
-     BLUR TOKENS (Overlays only)
-     ================================ */
-  --win-blur-none: 0; /* No blur (windows) */
-  --win-blur-sm: 8px; /* Light blur */
-  --win-blur-md: 16px; /* Medium blur (start menu) */
-  --win-blur-lg: 24px; /* Heavy blur (overlays) */
-  --win-blur-xl: 32px; /* Maximum blur */
-
-  /* ================================
-     TYPOGRAPHY TOKENS
-     ================================ */
-  --win-font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --win-font-mono: "Cascadia Code", "Fira Code", "Consolas", monospace;
-
-  /* Font sizes */
-  --win-text-xs: 11px; /* Tiny labels */
-  --win-text-sm: 12px; /* Small text, captions */
-  --win-text-base: 13px; /* Body text (Windows default) */
-  --win-text-md: 14px; /* Slightly larger body */
-  --win-text-lg: 16px; /* Headings */
-  --win-text-xl: 18px; /* Section titles */
-  --win-text-2xl: 20px; /* Large titles */
-  --win-text-3xl: 24px; /* Dialog titles */
-
-  /* Font weights */
+  --win-font-family: var(--fl-font-family);
+  --win-font-mono: var(--fl-font-mono);
+  --win-text-xs: 11px;
+  --win-text-sm: 12px;
+  --win-text-base: 14px;
+  --win-text-md: 14px;
+  --win-text-lg: 18px;
+  --win-text-xl: 20px;
+  --win-text-2xl: 28px;
+  --win-text-3xl: 40px;
   --win-font-light: 300;
   --win-font-normal: 400;
   --win-font-medium: 500;
   --win-font-semibold: 600;
   --win-font-bold: 700;
-
-  /* Line heights */
   --win-leading-tight: 1.2;
   --win-leading-normal: 1.4;
   --win-leading-relaxed: 1.6;
 
-  /* ================================
-     SPACING TOKENS
-     ================================ */
   --win-space-1: 4px;
   --win-space-2: 8px;
   --win-space-3: 12px;
@@ -145,11 +230,104 @@
   --win-space-10: 40px;
   --win-space-12: 48px;
 
-  /* ================================
-     TRANSITION TOKENS
-     ================================ */
-  --win-transition-fast: 100ms ease-out;
-  --win-transition-normal: 150ms ease-out;
-  --win-transition-slow: 200ms ease-out;
-  --win-transition-smooth: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --win-transition-fast: var(--fl-duration-faster) var(--fl-ease-decelerate);
+  --win-transition-normal: var(--fl-duration-fast) var(--fl-ease-decelerate);
+  --win-transition-slow: var(--fl-duration-normal) var(--fl-ease-decelerate);
+  --win-transition-smooth: var(--fl-duration-normal) var(--fl-ease-standard);
+}
+
+/*
+ * Tailwind classes for the tokens above.
+ * `inline` makes Tailwind use var(--fl-*) directly, so changing a token above
+ * changes every class that uses it.
+ *
+ *   text-fg / text-fg-secondary / text-fg-tertiary / text-fg-disabled / text-fg-accent
+ *   bg-solid-base … bg-solid-base-alt, bg-layer, bg-card-fill, bg-control(-hover/-pressed)
+ *   hover:bg-subtle-hover  active:bg-subtle-pressed
+ *   bg-brand / text-on-brand   border-stroke-control / border-stroke-surface / border-divider
+ *   rounded-control / rounded-overlay   shadow-flyout / shadow-window / shadow-window-inactive
+ *   text-caption / text-body / text-body-strong / text-body-large / text-subtitle / text-title …
+ */
+@theme inline {
+  --color-fg: var(--fl-text-primary);
+  --color-fg-secondary: var(--fl-text-secondary);
+  --color-fg-tertiary: var(--fl-text-tertiary);
+  --color-fg-disabled: var(--fl-text-disabled);
+  --color-fg-accent: var(--fl-text-accent);
+  --color-on-brand: var(--fl-text-on-accent);
+
+  --color-brand: var(--fl-accent);
+  --color-brand-hover: var(--fl-accent-hover);
+  --color-brand-pressed: var(--fl-accent-pressed);
+  --color-brand-subtle: var(--fl-accent-subtle);
+
+  --color-solid-base: var(--fl-solid-base);
+  --color-solid-secondary: var(--fl-solid-secondary);
+  --color-solid-tertiary: var(--fl-solid-tertiary);
+  --color-solid-quarternary: var(--fl-solid-quarternary);
+  --color-solid-base-alt: var(--fl-solid-base-alt);
+  --color-layer: var(--fl-layer);
+  --color-layer-alt: var(--fl-layer-alt);
+  --color-card-fill: var(--fl-card);
+  --color-card-fill-secondary: var(--fl-card-secondary);
+  --color-control: var(--fl-control);
+  --color-control-hover: var(--fl-control-hover);
+  --color-control-pressed: var(--fl-control-pressed);
+  --color-control-disabled: var(--fl-control-disabled);
+  --color-control-input-active: var(--fl-control-input-active);
+  --color-subtle-hover: var(--fl-subtle-hover);
+  --color-subtle-pressed: var(--fl-subtle-pressed);
+  --color-smoke: var(--fl-smoke);
+
+  --color-stroke-control: var(--fl-stroke-control);
+  --color-stroke-control-strong: var(--fl-stroke-control-strong);
+  --color-stroke-card: var(--fl-stroke-card);
+  --color-stroke-surface: var(--fl-stroke-surface);
+  --color-stroke-flyout: var(--fl-stroke-flyout);
+  --color-divider: var(--fl-stroke-divider);
+
+  --color-critical: var(--fl-critical);
+  --color-critical-bg: var(--fl-critical-bg);
+  --color-success: var(--fl-success);
+  --color-success-bg: var(--fl-success-bg);
+  --color-caution: var(--fl-caution);
+  --color-caution-bg: var(--fl-caution-bg);
+  --color-close-hover: var(--fl-close-hover);
+
+  --radius-control: var(--fl-radius-control);
+  --radius-overlay: var(--fl-radius-overlay);
+
+  --shadow-card: var(--fl-shadow-2);
+  --shadow-tooltip: var(--fl-shadow-4);
+  --shadow-flyout: var(--fl-shadow-16);
+  --shadow-window-inactive: var(--fl-shadow-28);
+  --shadow-window: var(--fl-shadow-64);
+  --shadow-dialog: var(--fl-shadow-64);
+
+  /* Windows 11 type ramp: size / line height / weight */
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-body-strong: 14px;
+  --text-body-strong--line-height: 20px;
+  --text-body-strong--font-weight: 600;
+  --text-body-large: 18px;
+  --text-body-large--line-height: 24px;
+  --text-subtitle: 20px;
+  --text-subtitle--line-height: 28px;
+  --text-subtitle--font-weight: 600;
+  --text-title: 28px;
+  --text-title--line-height: 36px;
+  --text-title--font-weight: 600;
+  --text-title-large: 40px;
+  --text-title-large--line-height: 52px;
+  --text-title-large--font-weight: 600;
+  --text-display: 68px;
+  --text-display--line-height: 92px;
+  --text-display--font-weight: 600;
+
+  --ease-fluent-decelerate: var(--fl-ease-decelerate);
+  --ease-fluent-accelerate: var(--fl-ease-accelerate);
+  --ease-fluent-standard: var(--fl-ease-standard);
 }

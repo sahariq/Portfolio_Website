@@ -189,13 +189,13 @@ function MenuPanel({ items, anchor, onDone, onEscape, autoFocus, isSubmenu }: Pa
         role="menu"
         onKeyDown={onKeyDown}
         onContextMenu={(e) => e.preventDefault()}
-        className="win-menu fixed z-[10050] min-w-[220px] py-1 text-[13px] animate-in fade-in zoom-in-[0.97] animation-duration-100"
+        className="acrylic fixed z-[10050] min-w-[220px] overflow-hidden rounded-overlay border border-stroke-flyout py-1 text-body text-fg shadow-flyout animate-in fade-in zoom-in-[0.97] animation-duration-100"
         // Hidden for the one frame before it's measured and positioned
         style={pos ? { left: pos.left, top: pos.top } : { left: 0, top: 0, visibility: "hidden" }}
       >
         {items.map((entry, index) => {
           if (!isItem(entry)) {
-            return <div key={`sep-${index}`} role="separator" className="mx-2 my-1 h-px bg-white/10" />
+            return <div key={`sep-${index}`} role="separator" className="my-1 h-px bg-divider" />
           }
           const hasSub = !!entry.submenu?.length
           const role =
@@ -211,9 +211,11 @@ function MenuPanel({ items, anchor, onDone, onEscape, autoFocus, isSubmenu }: Pa
               aria-haspopup={hasSub ? "menu" : undefined}
               aria-expanded={hasSub ? openSub?.index === index : undefined}
               className={cn(
-                "mx-1 flex h-8 cursor-default select-none items-center gap-3 rounded-[4px] pl-2 pr-3 outline-none",
-                entry.disabled ? "text-white/35" : "text-white/90 hover:bg-white/[0.08] focus-visible:bg-white/[0.08]",
-                openSub?.index === index && "bg-white/[0.08]",
+                "mx-1 flex h-8 cursor-default select-none items-center gap-3 rounded-control pl-2 pr-3 outline-none",
+                entry.disabled
+                  ? "text-fg-disabled"
+                  : "hover:bg-subtle-hover focus-visible:bg-subtle-hover active:bg-subtle-pressed",
+                openSub?.index === index && "bg-subtle-hover",
               )}
               onPointerEnter={(e) => {
                 if (entry.disabled) return
@@ -243,7 +245,7 @@ function MenuPanel({ items, anchor, onDone, onEscape, autoFocus, isSubmenu }: Pa
                 }
               }}
             >
-              <span className="flex w-4 shrink-0 items-center justify-center text-white/80">
+              <span className="flex w-4 shrink-0 items-center justify-center">
                 {entry.checked ? (
                   entry.checkStyle === "radio" ? (
                     <Dot className="size-6" strokeWidth={4} />
@@ -251,12 +253,12 @@ function MenuPanel({ items, anchor, onDone, onEscape, autoFocus, isSubmenu }: Pa
                     <Check className="size-3.5" />
                   )
                 ) : entry.icon ? (
-                  <entry.icon className="size-4 text-white/70" />
+                  <entry.icon className="size-4" />
                 ) : null}
               </span>
               <span className={cn("flex-1 truncate", entry.isDefault && "font-semibold")}>{entry.label}</span>
-              {entry.shortcut && <span className="pl-6 text-[11px] text-white/45">{entry.shortcut}</span>}
-              {hasSub && <ChevronRight className="size-3.5 text-white/60" />}
+              {entry.shortcut && <span className={cn("pl-6 text-caption", !entry.disabled && "text-fg-secondary")}>{entry.shortcut}</span>}
+              {hasSub && <ChevronRight className="size-3.5 text-fg-secondary" />}
             </div>
           )
         })}

@@ -74,21 +74,21 @@ export const AppList = ({
   onOpenApp: (id: string) => void
 }) => {
   return (
-    <div className="w-full overflow-y-auto px-1 py-1 text-xs select-none space-y-3">
+    <div className="w-full overflow-y-auto px-1 py-2 select-none space-y-3">
       {/* Recently Added */}
       <div>
-        <h3 className="text-[11px] text-white/60 font-normal mb-1 px-2">Recently added</h3>
+        <h3 className="text-caption text-fg-secondary mb-1 px-2">Recently added</h3>
         <div className="space-y-0.5">
           {startMenuData.recentlyAdded.map((app) => (
             <button
               key={`recent-${app.id}`}
               onClick={() => onOpenApp(app.id)}
-              className="flex w-full items-center gap-3 px-2 py-1 hover:bg-white/10 text-left transition-colors"
+              className="flex w-full items-center gap-3 rounded-control px-2 py-1.5 hover:bg-subtle-hover active:bg-subtle-pressed text-left transition-colors duration-100"
             >
               <div className={`w-7 h-7 shrink-0 flex items-center justify-center ${app.tileBg}`}>
                 <img src={app.iconSrc} alt="" className="w-4 h-4 object-contain" />
               </div>
-              <span className="text-white/90 truncate">{app.name}</span>
+              <span className="text-body truncate">{app.name}</span>
             </button>
           ))}
         </div>
@@ -96,18 +96,18 @@ export const AppList = ({
 
       {/* Most Used */}
       <div>
-        <h3 className="text-[11px] text-white/60 font-normal mb-1 px-2">Most used</h3>
+        <h3 className="text-caption text-fg-secondary mb-1 px-2">Most used</h3>
         <div className="space-y-0.5">
           {startMenuData.mostUsed.map((app) => (
             <button
               key={`most-${app.id}`}
               onClick={() => onOpenApp(app.id)}
-              className="flex w-full items-center gap-3 px-2 py-1 hover:bg-white/10 text-left transition-colors"
+              className="flex w-full items-center gap-3 rounded-control px-2 py-1.5 hover:bg-subtle-hover active:bg-subtle-pressed text-left transition-colors duration-100"
             >
               <div className={`w-7 h-7 shrink-0 flex items-center justify-center ${app.tileBg}`}>
                 <img src={app.iconSrc} alt="" className="w-4 h-4 object-contain" />
               </div>
-              <span className="text-white/90 truncate">{app.name}</span>
+              <span className="text-body truncate">{app.name}</span>
             </button>
           ))}
         </div>
@@ -116,18 +116,18 @@ export const AppList = ({
       {/* Alphabetical App Sections */}
       {startMenuData.alphabetical.map((section) => (
         <div key={section.title}>
-          <div className="text-[#0078d7] font-semibold px-2 py-0.5 text-[12px]">{section.title}</div>
+          <div className="text-fg-accent font-semibold px-2 py-0.5 text-caption">{section.title}</div>
           <div className="space-y-0.5">
             {section.items.map((app) => (
               <button
                 key={`alpha-${app.id}`}
                 onClick={() => onOpenApp(app.id)}
-                className="flex w-full items-center gap-3 px-2 py-1 hover:bg-white/10 text-left transition-colors"
+                className="flex w-full items-center gap-3 rounded-control px-2 py-1.5 hover:bg-subtle-hover active:bg-subtle-pressed text-left transition-colors duration-100"
               >
                 <div className={`w-7 h-7 shrink-0 flex items-center justify-center ${app.tileBg}`}>
                   <img src={app.iconSrc} alt="" className="w-4 h-4 object-contain" />
                 </div>
-                <span className="text-white/90 truncate">{app.name}</span>
+                <span className="text-body truncate">{app.name}</span>
               </button>
             ))}
           </div>
@@ -181,66 +181,66 @@ export const StartMenu = forwardRef<StartMenuRef, StartMenuProps>(function Start
     <div
       ref={setRefs}
       tabIndex={0}
-      className="absolute bottom-[40px] left-0 z-[9998] outline-none font-sans text-white select-none"
+      className="absolute bottom-[60px] left-3 z-[9998] outline-none font-sans text-fg select-none animate-in fade-in slide-in-from-bottom-4 duration-200 ease-fluent-decelerate"
       aria-label="Start menu"
     >
-      <div className="flex h-[640px] w-[640px] max-w-[98vw] overflow-hidden border border-white/10 bg-[#1e232a]/95 shadow-2xl backdrop-blur-xl">
+      <div className="flex h-[640px] w-[640px] max-w-[98vw] overflow-hidden rounded-overlay border border-stroke-surface acrylic shadow-flyout">
 
         {/* Left Panel */}
-        <div className="flex flex-1 min-w-0 bg-[#1e232a]">
+        <div className="flex flex-1 min-w-0">
           {/* Rail */}
           <div
             className={`relative flex flex-col justify-between py-2 transition-all duration-150 z-20 ${
-              sidebarHovered ? "w-[180px] bg-[#2d323b] shadow-2xl" : "w-[48px] bg-transparent"
+              sidebarHovered ? "w-[180px] bg-solid-quarternary shadow-flyout" : "w-[48px] bg-transparent"
             }`}
             onMouseEnter={() => setSidebarHovered(true)}
             onMouseLeave={() => setSidebarHovered(false)}
           >
             <div className="space-y-1 px-1">
-              <button className="flex h-10 w-full items-center gap-4 rounded-xs px-2.5 hover:bg-white/10 text-white/80 hover:text-white">
+              <button className="flex h-10 w-full items-center gap-4 rounded-control px-2.5 text-fg hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-100">
                 <Menu className="h-4 w-4 shrink-0" />
-                {sidebarHovered && <span className="text-[11px] font-semibold tracking-wider">START</span>}
+                {sidebarHovered && <span className="text-body-strong">Start</span>}
               </button>
 
-              <button className="flex h-10 w-full items-center gap-4 rounded-xs px-2.5 hover:bg-white/10 text-white/80 hover:text-white">
-                <div className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 shrink-0">
+              <button className="flex h-10 w-full items-center gap-4 rounded-control px-2.5 text-fg hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-100">
+                <div className="flex h-5 w-5 items-center justify-center rounded-full bg-control-hover shrink-0">
                   <User className="h-3 w-3" />
                 </div>
-                {sidebarHovered && <span className="text-xs truncate">User</span>}
+                {sidebarHovered && <span className="text-body truncate">User</span>}
               </button>
 
               <button
                 onClick={() => handleOpenApp("file-explorer")}
-                className="flex h-10 w-full items-center gap-4 rounded-xs px-2.5 hover:bg-white/10 text-white/80 hover:text-white"
+                className="flex h-10 w-full items-center gap-4 rounded-control px-2.5 text-fg hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-100"
               >
                 <img src="/icons/system/folder.png" alt="" className="h-4 w-4 shrink-0 object-contain" />
-                {sidebarHovered && <span className="text-xs truncate">File Explorer</span>}
+                {sidebarHovered && <span className="text-body truncate">File Explorer</span>}
               </button>
 
               <button
                 onClick={() => handleOpenApp("photos")}
-                className="flex h-10 w-full items-center gap-4 rounded-xs px-2.5 hover:bg-white/10 text-white/80 hover:text-white"
+                className="flex h-10 w-full items-center gap-4 rounded-control px-2.5 text-fg hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-100"
               >
                 <img src="/icons/system/photos.ico" alt="" className="h-4 w-4 shrink-0 object-contain" />
-                {sidebarHovered && <span className="text-xs truncate">Pictures</span>}
+                {sidebarHovered && <span className="text-body truncate">Pictures</span>}
               </button>
 
               <button
                 onClick={() => handleOpenApp("settings")}
-                className="flex h-10 w-full items-center gap-4 rounded-xs px-2.5 hover:bg-white/10 text-white/80 hover:text-white"
+                className="flex h-10 w-full items-center gap-4 rounded-control px-2.5 text-fg hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-100"
               >
                 <img src="/icons/system/settings.ico" alt="" className="h-4 w-4 shrink-0 object-contain" />
-                {sidebarHovered && <span className="text-xs truncate">Settings</span>}
+                {sidebarHovered && <span className="text-body truncate">Settings</span>}
               </button>
             </div>
 
             <div className="px-1">
               <button
                 onClick={onClose}
-                className="flex h-10 w-full items-center gap-4 rounded-xs px-2.5 hover:bg-white/10 text-white/80 hover:text-white"
+                className="flex h-10 w-full items-center gap-4 rounded-control px-2.5 text-fg hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-100"
               >
                 <Power className="h-4 w-4 shrink-0" />
-                {sidebarHovered && <span className="text-xs truncate">Power</span>}
+                {sidebarHovered && <span className="text-body truncate">Power</span>}
               </button>
             </div>
           </div>
@@ -249,11 +249,11 @@ export const StartMenu = forwardRef<StartMenuRef, StartMenuProps>(function Start
         </div>
 
         {/* Right Panel: Live Tiles Container */}
-        <div className="w-[360px] bg-[#1a1d24] p-3 overflow-y-auto space-y-5 border-l border-white/5">
+        <div className="w-[360px] bg-layer p-3 overflow-y-auto space-y-5 border-l border-divider">
 
           {/* Section 1: Life at a glance */}
           <div>
-            <h3 className="text-[12px] font-normal text-white/80 mb-2">Life at a glance</h3>
+            <h3 className="text-body-strong mb-2">Life at a glance</h3>
             <div className="grid grid-cols-3 gap-1 auto-rows-[100px]">
 
               {/* Tile: Calendar (New Year's Eve) */}
@@ -344,7 +344,7 @@ export const StartMenu = forwardRef<StartMenuRef, StartMenuProps>(function Start
 
           {/* Section 2: Play and explore */}
           <div>
-            <h3 className="text-[12px] font-normal text-white/80 mb-2">Play and explore</h3>
+            <h3 className="text-body-strong mb-2">Play and explore</h3>
             <div className="grid grid-cols-3 gap-1 auto-rows-[100px]">
 
               {/* Tile: Xbox */}

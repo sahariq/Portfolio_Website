@@ -77,7 +77,9 @@ function getWindowStyle(
   return { top: win.y, left: win.x, width: win.width, height: win.height, zIndex }
 }
 
-const controlClass = "items-center justify-center text-white/80 hover:bg-white/10 transition-colors"
+// Caption buttons use the "subtle" fill: invisible at rest, a faint wash on hover/press
+const controlClass =
+  "items-center justify-center text-fg hover:bg-subtle-hover active:bg-subtle-pressed active:text-fg-secondary transition-colors duration-100"
 
 function WindowInner({ win }: WindowProps) {
   const closeWindow = useWindowStore((s) => s.closeWindow)
@@ -185,16 +187,14 @@ function WindowInner({ win }: WindowProps) {
         <div
           className={cn(
             "fixed pointer-events-none z-[9998]",
-            "bg-[#60cdff]/10 border-2 border-[#60cdff]/40 rounded-lg",
-            "backdrop-blur-sm",
+            // Windows 11 snap preview: a frosted placeholder, inset from the screen edges
+            "acrylic border border-stroke-surface rounded-overlay m-2",
             animationsEnabled && "animate-in fade-in zoom-in-95 duration-150",
-            previewSnap === "left" && "top-0 left-0 w-1/2 h-[calc(100vh-48px)]",
-            previewSnap === "right" && "top-0 right-0 w-1/2 h-[calc(100vh-48px)]",
-            previewSnap === "top" && "top-0 left-0 w-full h-[calc(100vh-48px)]",
+            previewSnap === "left" && "top-0 left-0 w-[calc(50%-16px)] h-[calc(100dvh-64px)]",
+            previewSnap === "right" && "top-0 right-0 w-[calc(50%-16px)] h-[calc(100dvh-64px)]",
+            previewSnap === "top" && "top-0 left-0 w-[calc(100%-16px)] h-[calc(100dvh-64px)]",
           )}
-        >
-          <div className="absolute inset-2 rounded border border-[#60cdff]/20" />
-        </div>
+        />
       )}
 
       <div
@@ -202,12 +202,11 @@ function WindowInner({ win }: WindowProps) {
         aria-label={win.title}
         className={cn(
           "absolute flex flex-col overflow-hidden",
-          "bg-[#202020]/95 backdrop-blur-xl",
-          "border border-[#3d3d3d]",
-          isActive
-            ? "shadow-[0_8px_32px_rgba(0,0,0,0.5),0_0_0_1px_rgba(96,205,255,0.15)]"
-            : "shadow-lg shadow-black/30",
-          isFloating && "rounded-lg",
+          "border border-stroke-surface",
+          // Like Windows 11: the focused window gets Mica and a deep shadow; unfocused
+          // windows fall back to a flat solid colour and a shallower shadow.
+          isActive ? "mica shadow-window" : "bg-solid-base shadow-window-inactive",
+          isFloating && "rounded-overlay",
           hidden && "hidden",
           animationsEnabled && isOpening && "animate-in fade-in zoom-in-[0.98] duration-200",
           // No transitions while dragging or resizing, for performance
@@ -222,55 +221,53 @@ function WindowInner({ win }: WindowProps) {
         <div
           className={cn(
             "window-titlebar flex items-center justify-between select-none shrink-0",
-            isMobile ? "h-11" : "h-9",
-            isActive ? "bg-[#2d2d2d]" : "bg-[#252525]",
-            isFloating && "rounded-t-lg",
+            // No background of its own: the window's Mica runs through the title bar
+            isMobile ? "h-11" : "h-8",
           )}
           onMouseDown={onTitleBarMouseDown}
           onDoubleClick={handleMaximizeToggle}
           onContextMenu={onTitleBarContextMenu}
         >
-          <div className="flex items-center gap-2 px-3 min-w-0">
+          <div className="flex items-center gap-3 pl-3 pr-2 min-w-0">
             <img src={win.icon} alt="" className="h-4 w-4 object-contain shrink-0" />
-            <span className="text-xs text-white/90 font-normal truncate">{win.title}</span>
+            <span className={cn("text-caption truncate", isActive ? "text-fg" : "text-fg-tertiary")}>{win.title}</span>
           </div>
 
           <div className="window-controls flex items-center shrink-0">
             <button
               onClick={handleMinimize}
-              className={cn(controlClass, isMobile ? "hidden" : "flex h-9 w-11")}
+              className={cn(controlClass, isMobile ? "hidden" : "flex h-8 w-[46px]")}
               aria-label="Minimize"
             >
               <Minus className="h-4 w-4" strokeWidth={1} />
             </button>
             <button
               onClick={handleMaximizeToggle}
-              className={cn(controlClass, isMobile ? "hidden" : "flex h-9 w-11")}
+              className={cn(controlClass, isMobile ? "hidden" : "flex h-8 w-[46px]")}
               aria-label={win.isMaximized ? "Restore" : "Maximize"}
             >
               {win.isMaximized || win.snapEdge ? (
-                <Copy className="h-3.5 w-3.5 rotate-180" strokeWidth={1.5} />
+                <Copy className="h-3 w-3 rotate-180" strokeWidth={1.25} />
               ) : (
-                <Square className="h-3 w-3" strokeWidth={1.5} />
+                <Square className="h-2.5 w-2.5" strokeWidth={1.25} />
               )}
             </button>
             <button
               onClick={handleClose}
               className={cn(
-                "flex items-center justify-center text-white/80 transition-colors min-h-[44px] min-w-[44px]",
-                isMobile ? "h-11 w-11" : "h-9 w-11",
-                isFloating && "rounded-tr-lg",
-                "hover:bg-[#c42b1c] hover:text-white",
+                "flex items-center justify-center text-fg transition-colors duration-100",
+                isMobile ? "h-11 w-11" : "h-8 w-[46px]",
+                "hover:bg-close-hover hover:text-white active:bg-close-hover/90",
               )}
               aria-label="Close"
             >
-              <X className="h-4 w-4" strokeWidth={1.5} />
+              <X className="h-4 w-4" strokeWidth={1} />
             </button>
           </div>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-hidden bg-[#1e1e1e]">
+        <div className="flex-1 overflow-hidden">
           <AppErrorBoundary appTitle={win.title} onClose={handleClose}>
             <AppRenderer appId={win.appId} windowId={win.id} payload={win.payload} />
           </AppErrorBoundary>

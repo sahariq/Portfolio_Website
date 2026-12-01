@@ -61,9 +61,10 @@ export function DesktopIcon({ icon, x, y, size }: DesktopIconProps) {
   return (
     <button
       className={cn(
-        "absolute flex flex-col items-center justify-center gap-1 p-2 rounded-md transition-colors",
-        "focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30",
-        isSelected ? "bg-white/15" : "hover:bg-white/10",
+        "absolute flex flex-col items-center justify-center gap-1 p-1 rounded-control border transition-colors duration-100",
+        "focus:outline-none focus-fluent",
+        // Stronger than the in-app "subtle" fill: icons sit on a busy wallpaper, not a flat surface
+        isSelected ? "bg-fg/15 border-fg/20" : "border-transparent hover:bg-fg/10 hover:border-fg/10",
       )}
       style={{ top: y, left: x, width: cell, height: cell }}
       onClick={() => setIsSelected(true)}
@@ -92,8 +93,8 @@ export function DesktopIcon({ icon, x, y, size }: DesktopIconProps) {
       </div>
       <span
         className={cn(
-          "text-white text-center leading-tight line-clamp-2 drop-shadow-md font-normal",
-          size === "small" ? "text-[10px]" : "text-[11px]",
+          "text-fg text-center line-clamp-2 [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]",
+          size === "small" ? "text-[11px] leading-[13px]" : "text-caption leading-[14px]",
         )}
       >
         {icon.title}
