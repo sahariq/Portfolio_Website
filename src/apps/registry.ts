@@ -3,19 +3,23 @@ import type { AppDefinition, DesktopIconData } from "@/types/os"
 export const apps: Record<string, AppDefinition> = {
   "file-explorer": {
     id: "file-explorer",
-    title: "Files",
+    title: "File Explorer",
     icon: "/icons/apps/file-explorer.png",
-    defaultWidth: 900,
-    defaultHeight: 600,
-    minWidth: 500,
+    defaultWidth: 1000,
+    defaultHeight: 640,
+    minWidth: 640,
     minHeight: 400,
+    // Its tabs sit in the title bar, as in Windows 11
+    customTitleBar: true,
   },
   "my-computer": {
     id: "my-computer",
     title: "This PC",
     icon: "/icons/system/this-pc.ico",
-    defaultWidth: 900,
-    defaultHeight: 600,
+    defaultWidth: 1000,
+    defaultHeight: 640,
+    minWidth: 640,
+    customTitleBar: true,
   },
   notepad: {
     id: "notepad",
@@ -55,8 +59,10 @@ export const apps: Record<string, AppDefinition> = {
     id: "recycle-bin",
     title: "Recycle Bin",
     icon: "/icons/system/recycle-bin-full.ico",
-    defaultWidth: 800,
-    defaultHeight: 500,
+    defaultWidth: 900,
+    defaultHeight: 560,
+    minWidth: 640,
+    customTitleBar: true,
   },
   about: {
     id: "about",
