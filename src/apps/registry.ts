@@ -34,12 +34,15 @@ export const apps: Record<string, AppDefinition> = {
   },
   browser: {
     id: "browser",
-    title: "Browser",
-    icon: "/icons/apps/browser.png",
+    title: "DuckDuckGo",
+    icon: "/icons/apps/duckduckgo.png",
     defaultWidth: 1100,
     defaultHeight: 700,
-    minWidth: 600,
+    minWidth: 500,
     minHeight: 400,
+    // Like the real thing: every launch is a new window, and the tabs sit in the title bar
+    allowMultiple: true,
+    customTitleBar: true,
   },
   settings: {
     id: "settings",
@@ -137,7 +140,7 @@ export const desktopIcons: DesktopIconData[] = [
   { id: "icon-5", title: "Recycle Bin", icon: "/icons/system/recycle-bin-full.ico", appId: "recycle-bin", gridPosition: { row: 4, col: 0 } },
   { id: "icon-6", title: "Notepad", icon: "/icons/apps/notepad.png", appId: "notepad", gridPosition: { row: 0, col: 1 } },
   { id: "icon-7", title: "Terminal", icon: "/icons/apps/terminal.png", appId: "terminal", gridPosition: { row: 1, col: 1 } },
-  { id: "icon-8", title: "Browser", icon: "/icons/apps/browser.png", appId: "browser", gridPosition: { row: 2, col: 1 } },
+  { id: "icon-8", title: "DuckDuckGo", icon: "/icons/apps/duckduckgo.png", appId: "browser", gridPosition: { row: 2, col: 1 } },
   { id: "icon-9", title: "Settings", icon: "/icons/system/settings.ico", appId: "settings", gridPosition: { row: 3, col: 1 } },
   { id: "icon-10", title: "About Me", icon: "/icons/system/info.ico", appId: "about", gridPosition: { row: 0, col: 2 } },
   { id: "icon-11", title: "Projects", icon: "/icons/system/folder.png", appId: "projects", gridPosition: { row: 1, col: 2 }, description: "Showcase of my work" },

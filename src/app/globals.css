@@ -42,6 +42,7 @@
 /* Import Windows design system tokens and utilities */
 @import "../styles/tokens.css";
 @import "../styles/win.css";
+@import "../styles/chrome.css";
 
 @custom-variant dark (&:is(.dark *));
 

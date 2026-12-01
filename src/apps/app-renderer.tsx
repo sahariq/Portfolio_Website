@@ -37,7 +37,7 @@ const registry: Record<string, (ctx: RenderContext) => ReactNode> = {
   projects: () => <ProjectsApp />,
   notepad: ({ windowId, payload }) => <Notepad windowId={windowId} filePath={asString(payload?.filePath)} />,
   terminal: () => <Terminal />,
-  browser: () => <Browser />,
+  browser: ({ windowId, payload }) => <Browser windowId={windowId} payload={payload} />,
   settings: () => (
     <SettingsErrorBoundary>
       <Settings />

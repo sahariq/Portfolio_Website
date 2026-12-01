@@ -91,6 +91,8 @@ const APP_ALIASES: Record<string, string> = {
   explorer: "file-explorer",
   pc: "my-computer",
   chrome: "browser",
+  duckduckgo: "browser",
+  ddg: "browser",
   code: "monaco",
   editor: "monaco",
   resume: "pdf",

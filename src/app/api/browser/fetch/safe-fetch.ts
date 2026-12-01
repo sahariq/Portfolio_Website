@@ -20,11 +20,20 @@ import net from "node:net"
 import { pipeline, type Readable } from "node:stream"
 import zlib from "node:zlib"
 
+/**
+ * `code` is a Chrome-style network error name (ERR_NAME_NOT_RESOLVED, …). It is a coarse
+ * category, safe to show visitors, and lets the fake browser render the right error page.
+ */
 export class ProxyError extends Error {
   status: number
-  constructor(message: string, status: number) {
+  code: string
+  /** Set when the response was fetched fine but isn't HTML, e.g. "image/png" */
+  contentType?: string
+  constructor(message: string, status: number, code = "ERR_FAILED", contentType?: string) {
     super(message)
     this.status = status
+    this.code = code
+    this.contentType = contentType
   }
 }
 
@@ -88,7 +97,7 @@ export function createSafeLookup(isBlocked: (ip: string) => boolean = isBlockedA
       if (err) return callback(err, "")
       if (addresses.length === 0) return callback(new ProxyError("DNS lookup returned no addresses.", 502), "")
       if (addresses.some((a) => isBlocked(a.address))) {
-        return callback(new ProxyError("Blocked: destination resolves to a private or reserved address.", 403), "")
+        return callback(new ProxyError("Blocked: destination resolves to a private or reserved address.", 403, "ERR_BLOCKED_BY_ADMINISTRATOR"), "")
       }
       if (options.all) callback(null, addresses)
       else callback(null, addresses[0].address, addresses[0].family)
@@ -120,16 +129,16 @@ const REDIRECT_CODES = new Set([301, 302, 303, 307, 308])
 
 function assertAllowedUrl(url: URL, isBlocked: (ip: string) => boolean) {
   if (url.protocol !== "http:" && url.protocol !== "https:") {
-    throw new ProxyError("Only http and https URLs are allowed.", 400)
+    throw new ProxyError("Only http and https URLs are allowed.", 400, "ERR_UNKNOWN_URL_SCHEME")
   }
   if (url.username || url.password) {
-    throw new ProxyError("URLs with credentials are not allowed.", 400)
+    throw new ProxyError("URLs with credentials are not allowed.", 400, "ERR_INVALID_URL")
   }
   // IP literals skip DNS (and so skip the safe lookup), so check them here.
   // IPv6 hostnames keep their brackets in URL.hostname: "[::1]".
   const host = url.hostname.replace(/^\[|\]$/g, "")
   if (net.isIP(host) && isBlocked(host)) {
-    throw new ProxyError("Blocked: private or reserved address.", 403)
+    throw new ProxyError("Blocked: private or reserved address.", 403, "ERR_BLOCKED_BY_ADMINISTRATOR")
   }
 }
 
@@ -172,7 +181,7 @@ async function readBody(res: http.IncomingMessage, maxBytes: number): Promise<Bu
     size += (chunk as Buffer).length
     if (size > maxBytes) {
       res.destroy()
-      throw new ProxyError("Page too large for Reader Mode.", 413)
+      throw new ProxyError("Page too large.", 413, "ERR_FAILED")
     }
     chunks.push(chunk as Buffer)
   }
@@ -192,7 +201,7 @@ export async function safeFetch(input: string, options: SafeFetchOptions = {}): 
   try {
     url = new URL(input)
   } catch {
-    throw new ProxyError("Invalid URL.", 400)
+    throw new ProxyError("Invalid URL.", 400, "ERR_INVALID_URL")
   }
 
   const signal = AbortSignal.timeout(timeoutMs) // one deadline across all redirect hops
@@ -213,7 +222,7 @@ export async function safeFetch(input: string, options: SafeFetchOptions = {}): 
     const location = res.headers.location
     if (REDIRECT_CODES.has(status) && location) {
       res.resume() // discard the redirect body
-      if (hop >= maxRedirects) throw new ProxyError("Too many redirects.", 508)
+      if (hop >= maxRedirects) throw new ProxyError("Too many redirects.", 508, "ERR_TOO_MANY_REDIRECTS")
       url = new URL(location, url) // relative Location headers resolve against the current URL
       continue // loop re-runs every check on the new URL
     }
@@ -221,7 +230,7 @@ export async function safeFetch(input: string, options: SafeFetchOptions = {}): 
     const contentType = String(res.headers["content-type"] ?? "")
     if (!contentType.toLowerCase().includes("text/html")) {
       res.resume()
-      throw new ProxyError(`Unsupported content type: ${contentType || "unknown"}.`, 415)
+      throw new ProxyError(`Unsupported content type: ${contentType || "unknown"}.`, 415, "ERR_UNSUPPORTED_CONTENT", contentType)
     }
 
     try {
@@ -233,11 +242,27 @@ export async function safeFetch(input: string, options: SafeFetchOptions = {}): 
   }
 }
 
+// Node's socket/DNS/TLS error codes, translated to the names Chrome shows for the same failure
+const NETWORK_ERROR_CODES: Record<string, string> = {
+  ENOTFOUND: "ERR_NAME_NOT_RESOLVED",
+  EAI_AGAIN: "ERR_NAME_NOT_RESOLVED",
+  ECONNREFUSED: "ERR_CONNECTION_REFUSED",
+  ECONNRESET: "ERR_CONNECTION_RESET",
+  ETIMEDOUT: "ERR_CONNECTION_TIMED_OUT",
+  EHOSTUNREACH: "ERR_ADDRESS_UNREACHABLE",
+  ENETUNREACH: "ERR_ADDRESS_UNREACHABLE",
+  CERT_HAS_EXPIRED: "ERR_CERT_DATE_INVALID",
+  DEPTH_ZERO_SELF_SIGNED_CERT: "ERR_CERT_AUTHORITY_INVALID",
+  SELF_SIGNED_CERT_IN_CHAIN: "ERR_CERT_AUTHORITY_INVALID",
+  UNABLE_TO_VERIFY_LEAF_SIGNATURE: "ERR_CERT_AUTHORITY_INVALID",
+  ERR_TLS_CERT_ALTNAME_INVALID: "ERR_CERT_COMMON_NAME_INVALID",
+}
+
 /** Map low-level network errors to safe, user-facing ones (no internal details leak out). */
 function toProxyError(err: unknown): ProxyError {
   if (err instanceof ProxyError) return err
   if (err instanceof Error && (err.name === "AbortError" || err.name === "TimeoutError")) {
-    return new ProxyError("The page took too long to respond.", 504)
+    return new ProxyError("The page took too long to respond.", 504, "ERR_TIMED_OUT")
   }
-  return new ProxyError("Could not reach the page.", 502)
+  return new ProxyError("Could not reach the page.", 502, NETWORK_ERROR_CODES[(err as NodeJS.ErrnoException)?.code ?? ""] ?? "ERR_FAILED")
 }
