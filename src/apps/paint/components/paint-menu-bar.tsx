@@ -14,14 +14,14 @@ export function PaintMenuBar({ onClearCanvas }: { onClearCanvas: () => void }) {
   const menuButtonClass = (section: MenuSection) =>
     `px-3 py-1 text-xs font-medium border-b-2 transition-colors ${
       openMenu === section
-        ? "border-[#0ea5e9] text-white bg-[#1f1f1f]"
-        : "border-transparent text-white/70 hover:text-white"
+        ? "border-brand text-fg bg-solid-base"
+        : "border-transparent text-fg-secondary hover:text-fg"
     }`
 
   const closeMenus = () => setOpenMenu(null)
 
   return (
-    <div className="relative border-b border-white/10 bg-[#181818] px-1 py-0" onClick={closeMenus}>
+    <div className="relative border-b border-divider bg-solid-secondary px-1 py-0" onClick={closeMenus}>
       <div className="flex">
         <button
           className={menuButtonClass("file")}
@@ -57,12 +57,12 @@ export function PaintMenuBar({ onClearCanvas }: { onClearCanvas: () => void }) {
 
       {/* File Menu */}
       {openMenu === "file" ? (
-        <div className="absolute left-0 top-full z-50 w-48 rounded border border-white/15 bg-[#1f1f1f] shadow-lg">
-          <button className="block w-full px-3 py-2 text-left text-xs text-white/80 hover:bg-white/8">
+        <div className="absolute left-0 top-full z-50 w-48 rounded-control border border-stroke-surface bg-solid-base shadow-flyout">
+          <button className="block w-full px-3 py-2 text-left text-xs text-fg-secondary hover:bg-subtle-hover">
             New
           </button>
           <button
-            className="block w-full px-3 py-2 text-left text-xs text-white/80 hover:bg-white/8"
+            className="block w-full px-3 py-2 text-left text-xs text-fg-secondary hover:bg-subtle-hover"
             onClick={() => {
               fileInputRef.current?.click()
               setOpenMenu(null)
@@ -70,11 +70,11 @@ export function PaintMenuBar({ onClearCanvas }: { onClearCanvas: () => void }) {
           >
             Open
           </button>
-          <button className="block w-full px-3 py-2 text-left text-xs text-white/80 hover:bg-white/8">
+          <button className="block w-full px-3 py-2 text-left text-xs text-fg-secondary hover:bg-subtle-hover">
             Save
           </button>
-          <div className="border-t border-white/10" />
-          <button className="block w-full px-3 py-2 text-left text-xs text-white/50">
+          <div className="border-t border-divider" />
+          <button className="block w-full px-3 py-2 text-left text-xs text-fg-tertiary">
             Exit
           </button>
         </div>
@@ -82,9 +82,9 @@ export function PaintMenuBar({ onClearCanvas }: { onClearCanvas: () => void }) {
 
       {/* Edit Menu */}
       {openMenu === "edit" ? (
-        <div className="absolute left-24 top-full z-50 w-48 rounded border border-white/15 bg-[#1f1f1f] shadow-lg">
+        <div className="absolute left-24 top-full z-50 w-48 rounded-control border border-stroke-surface bg-solid-base shadow-flyout">
           <button
-            className="block w-full px-3 py-2 text-left text-xs text-white/80 hover:bg-white/8 disabled:text-white/40"
+            className="block w-full px-3 py-2 text-left text-xs text-fg-secondary hover:bg-subtle-hover disabled:text-fg-tertiary"
             onClick={() => {
               undo()
               setOpenMenu(null)
@@ -94,7 +94,7 @@ export function PaintMenuBar({ onClearCanvas }: { onClearCanvas: () => void }) {
             Undo
           </button>
           <button
-            className="block w-full px-3 py-2 text-left text-xs text-white/80 hover:bg-white/8 disabled:text-white/40"
+            className="block w-full px-3 py-2 text-left text-xs text-fg-secondary hover:bg-subtle-hover disabled:text-fg-tertiary"
             onClick={() => {
               redo()
               setOpenMenu(null)
@@ -103,9 +103,9 @@ export function PaintMenuBar({ onClearCanvas }: { onClearCanvas: () => void }) {
           >
             Redo
           </button>
-          <div className="border-t border-white/10" />
+          <div className="border-t border-divider" />
           <button
-            className="block w-full px-3 py-2 text-left text-xs text-white/80 hover:bg-white/8"
+            className="block w-full px-3 py-2 text-left text-xs text-fg-secondary hover:bg-subtle-hover"
             onClick={() => {
               onClearCanvas()
               setOpenMenu(null)
@@ -118,15 +118,15 @@ export function PaintMenuBar({ onClearCanvas }: { onClearCanvas: () => void }) {
 
       {/* View Menu */}
       {openMenu === "view" ? (
-        <div className="absolute left-48 top-full z-50 w-48 rounded border border-white/15 bg-[#1f1f1f] shadow-lg">
-          <button className="block w-full px-3 py-2 text-left text-xs text-white/80 hover:bg-white/8">
+        <div className="absolute left-48 top-full z-50 w-48 rounded-control border border-stroke-surface bg-solid-base shadow-flyout">
+          <button className="block w-full px-3 py-2 text-left text-xs text-fg-secondary hover:bg-subtle-hover">
             Zoom In
           </button>
-          <button className="block w-full px-3 py-2 text-left text-xs text-white/80 hover:bg-white/8">
+          <button className="block w-full px-3 py-2 text-left text-xs text-fg-secondary hover:bg-subtle-hover">
             Zoom Out
           </button>
           <button
-            className="block w-full px-3 py-2 text-left text-xs text-white/80 hover:bg-white/8"
+            className="block w-full px-3 py-2 text-left text-xs text-fg-secondary hover:bg-subtle-hover"
             onClick={() => {
               setZoom(100)
               setOpenMenu(null)

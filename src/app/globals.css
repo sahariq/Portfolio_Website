@@ -42,6 +42,7 @@
 /* Import Windows design system tokens and utilities */
 @import "../styles/tokens.css";
 @import "../styles/win.css";
+@import "../styles/chrome.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -172,6 +173,35 @@
   body {
     /* Windows 11 "Body" text style: 14px / 20px */
     @apply bg-background text-foreground text-body;
+  }
+
+  /* Cursors. Tailwind v4's reset gives buttons the plain arrow (v3 gave them the hand),
+     so the hand is restored here for everything clickable. This lives in the base layer,
+     so a utility class such as `cursor-default` or `cursor-move` still overrides it. */
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="switch"],
+  [role^="menuitem"],
+  a[href],
+  summary,
+  select,
+  label[for],
+  input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]) {
+    cursor: pointer;
+  }
+
+  /* Disabled controls go back to the arrow: a hand would promise a click that does nothing */
+  :is(button, select, input, [role="button"], [role^="menuitem"]):is(:disabled, [aria-disabled="true"]) {
+    cursor: default;
+  }
+
+  /* The I-beam over anything you can type in */
+  textarea,
+  input:not([type]),
+  input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="url"], [type="tel"], [type="number"]),
+  [contenteditable]:not([contenteditable="false"]) {
+    cursor: text;
   }
 }
 

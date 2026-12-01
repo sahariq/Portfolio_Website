@@ -1,0 +1,41 @@
+Experience
+==========
+
+Full Stack Engineer, One Network (FWO)
+Jun 2026 – Present | Islamabad, Pakistan
+  - Build and maintain 3+ production-grade government applications serving 50,000+ users with 99.9% uptime.
+  - Design and implement RESTful APIs; integrate 5+ third-party services.
+  - Reduced page load times by 40% through code optimisation, lazy loading and efficient state management (Pinia/Vuex).
+  - Develop reusable, modular frontend components with Vue.js, TypeScript and React, reducing development time by ~30%.
+  - Collaborate with cross-functional teams of 8+ engineers, designers and stakeholders.
+  - Support QA and UAT cycles for client-facing deployments; debug production issues.
+
+Founder & Owner, Captain Hook PK
+Jun 2023 – Present | Remote
+  - Founded and scaled an e-commerce business, owning product strategy, customer experience, branding and operations.
+  - Conducted 150+ customer discovery sessions that directly shaped product decisions.
+  - Grew sales to 20–30 monthly orders through digital marketing and continuous product iteration.
+
+Product Management Intern, Nayatel
+Jun 2025 – Jul 2025 | Islamabad, Pakistan
+  - Researched 10+ AI platforms and 5 cybersecurity vendors; proposed 3 AI-powered product concepts to leadership.
+  - Built and launched a full-stack React MVP within 7 days.
+  - Built a Watch Party MVP with React and Firebase (synchronized playback and chat).
+
+Product Analyst, CodingKey
+Jan 2024 – Aug 2024 | Islamabad, Pakistan
+  - Analysed user behaviour and product performance data to support product improvements.
+  - Translated business requirements into technical specifications with engineering and design teams.
+  - Supported UI/UX improvements through usability analysis and feedback-driven iteration.
+
+Education
+=========
+
+FAST-NUCES, Islamabad | BS, Software Engineering | 2022 – 2026
+Westminster Academy Islamabad | A Levels, Computer Science | Grades: A B B
+
+Certifications
+==============
+
+  - AWS Academy Graduate — Cloud Web Application Builder (May 2026)
+  - AWS Cloud Quest — Cloud Practitioner (Apr 2026)

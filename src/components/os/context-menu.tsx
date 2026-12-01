@@ -211,7 +211,7 @@ function MenuPanel({ items, anchor, onDone, onEscape, autoFocus, isSubmenu }: Pa
               aria-haspopup={hasSub ? "menu" : undefined}
               aria-expanded={hasSub ? openSub?.index === index : undefined}
               className={cn(
-                "mx-1 flex h-8 cursor-default select-none items-center gap-3 rounded-control pl-2 pr-3 outline-none",
+                "mx-1 flex h-8 select-none items-center gap-3 rounded-control pl-2 pr-3 outline-none",
                 entry.disabled
                   ? "text-fg-disabled"
                   : "hover:bg-subtle-hover focus-visible:bg-subtle-hover active:bg-subtle-pressed",

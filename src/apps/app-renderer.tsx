@@ -14,7 +14,7 @@ const Settings = dynamic(() => import("./settings").then((m) => m.Settings), { s
 const About = dynamic(() => import("./about").then((m) => m.About), { ssr: false })
 const Paint = dynamic(() => import("./paint").then((m) => m.Paint), { ssr: false })
 const PDFViewer = dynamic(() => import("./pdf-viewer").then((m) => m.PDFViewer), { ssr: false })
-const PhotoViewer = dynamic(() => import("@/apps/photo-viewer").then((m) => m.PhotoViewer), { ssr: false })
+const Photos = dynamic(() => import("./photos").then((m) => m.Photos), { ssr: false })
 const ProjectsApp = dynamic(() => import("./projects"), { ssr: false })
 
 interface RenderContext {
@@ -37,7 +37,7 @@ const registry: Record<string, (ctx: RenderContext) => ReactNode> = {
   projects: () => <ProjectsApp />,
   notepad: ({ windowId, payload }) => <Notepad windowId={windowId} filePath={asString(payload?.filePath)} />,
   terminal: () => <Terminal />,
-  browser: () => <Browser />,
+  browser: ({ windowId, payload }) => <Browser windowId={windowId} payload={payload} />,
   settings: () => (
     <SettingsErrorBoundary>
       <Settings />
@@ -47,11 +47,11 @@ const registry: Record<string, (ctx: RenderContext) => ReactNode> = {
   paint: () => <Paint />,
   // PDFViewer must accept an optional `file` prop (URL under /public)
   pdf: ({ payload }) => <PDFViewer file={asString(payload?.file)} />,
-  photos: ({ appId }) => <PhotoViewer appId={appId} />,
+  photos: ({ payload }) => <Photos file={asString(payload?.file)} />,
 }
 
 function Placeholder({ message }: { message: string }) {
-  return <div className="flex h-full items-center justify-center text-white/50">{message}</div>
+  return <div className="flex h-full items-center justify-center text-fg-tertiary">{message}</div>
 }
 
 interface AppRendererProps {

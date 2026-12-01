@@ -1,0 +1,13 @@
+Chest X-Ray CNN — Pneumonia Detection
+=====================================
+
+Apr 2026
+
+Custom CNN built from scratch to classify chest X-rays as Normal or Pneumonia.
+
+Highlights
+  - 85.9% accuracy, F1 0.888, AUC-ROC 0.926.
+  - Experiments on augmentation, regularization and hyperparameters.
+
+Stack   Python, TensorFlow, CNN, Scikit-learn
+Source  https://github.com/sahariq/chest-xray-cnn

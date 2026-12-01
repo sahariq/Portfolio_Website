@@ -1,0 +1,14 @@
+Air Quality Monitoring System
+=============================
+
+One Network | Jun 2026 – Present
+
+Government operations platform for Punjab air quality across 44 ground stations in 41 districts.
+
+Highlights
+  - Real-time monitoring, US-EPA AQI derivation, rollups, alerts, analytics and regulatory reporting.
+  - Live WebSocket fleet tracking and dispatch for mobile water-cannon trucks, with route replay.
+  - JWT auth with Django RBAC (Viewer/Operator/Admin) enforced end-to-end.
+
+Stack   Vue 3, Pinia, Tailwind, Leaflet, Django, WebSockets, JWT
+

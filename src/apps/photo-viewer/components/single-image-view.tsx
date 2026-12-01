@@ -76,7 +76,7 @@ export function SingleImageView({
           <button
             onClick={() => onNavigate('prev')}
             disabled={!canNavigatePrev}
-            className="p-2 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-50 disabled:cursor-not-allowed border border-white/20 transition-colors text-white"
+            className="p-2 rounded-overlay bg-control hover:bg-control-hover disabled:opacity-50 disabled:cursor-not-allowed border border-stroke-surface transition-colors text-fg"
             title="Previous image (Left arrow)"
           >
             <ChevronLeft size={24} />
@@ -87,7 +87,7 @@ export function SingleImageView({
           <button
             onClick={() => onNavigate('next')}
             disabled={!canNavigateNext}
-            className="p-2 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-50 disabled:cursor-not-allowed border border-white/20 transition-colors text-white"
+            className="p-2 rounded-overlay bg-control hover:bg-control-hover disabled:opacity-50 disabled:cursor-not-allowed border border-stroke-surface transition-colors text-fg"
             title="Next image (Right arrow)"
           >
             <ChevronRight size={24} />

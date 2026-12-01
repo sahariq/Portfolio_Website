@@ -1,0 +1,15 @@
+Aegis — AI-Driven Threat Detection & Security Advisory Platform
+===============================================================
+
+FAST-NUCES | Jun 2025 – May 2026
+
+Final-year project: an enterprise-grade IDS with a RAG advisory chatbot and live dashboard for SMEs.
+
+Highlights
+  - Hybrid CNN-LSTM + XGBoost model with >99.5% true positive rate and near-zero false positives.
+  - RAG chatbot (LangChain + vector DB) giving MITRE ATT&CK-mapped remediation.
+  - SHAP/LIME explainability, WebSocket live alerts, containerized microservices, sub-second inference.
+  - Trained and tested on CICIDS2017, Kitsune and DoH benchmarks.
+
+Stack   Python, FastAPI, TensorFlow, PyTorch, XGBoost, CNN-LSTM, SHAP, LIME, Docker, LangChain, RAG, React
+Source  https://github.com/sahariq/Aegis

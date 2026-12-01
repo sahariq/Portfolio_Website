@@ -1,0 +1,13 @@
+CineMatch — AI Movie Recommendation Engine
+==========================================
+
+Apr 2025 – Apr 2026
+
+Mood-aware recommender using NLP on plots and genres, sentiment analysis and genetic-algorithm ranking.
+
+Highlights
+  - Personalized ranking across multiple factors.
+  - Rich UI with posters, ratings and runtime.
+
+Stack   Python, NLP, Machine Learning, Genetic Algorithms
+Source  https://github.com/sahariq/movie_recommender

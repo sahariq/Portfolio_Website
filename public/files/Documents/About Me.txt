@@ -1,0 +1,17 @@
+Sahar Iqbal
+===========
+
+Full Stack AI Engineer
+Islamabad, Pakistan
+
+I'm a Software Engineering graduate from FAST-NUCES and a Full Stack Engineer at One Network, where I build production applications for the government sector.
+
+I enjoy taking products from idea to deployment, whether that's full-stack SaaS applications, AI-powered tools or secure web platforms. My work spans React, Vue.js, Next.js, Node.js, FastAPI, TypeScript and Python, plus LLM and RAG systems.
+
+Beyond my day job, I've built projects in cybersecurity, AI, encrypted messaging and recommendation systems, and I run my own e-commerce business, Captain Hook PK.
+
+Contact
+-------
+Email     sahariqbalmalik05@gmail.com
+GitHub    https://github.com/sahariq
+LinkedIn  https://www.linkedin.com/in/sahar-iqbal-483b162a9

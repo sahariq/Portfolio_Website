@@ -1,0 +1,13 @@
+AI Agent for Disaster Resource & Volunteer Allocation
+=====================================================
+
+Sep 2025 – Dec 2025
+
+Optimization agent that allocates volunteers and resources across disaster zones by severity and availability.
+
+Highlights
+  - Integer programming with capacity constraints.
+  - Interactive Streamlit dashboard for real-time visualization.
+
+Stack   Python, PuLP, Scikit-learn, Pandas, GeoPandas, Streamlit, Flask
+Source  https://github.com/sahariq/AI-Agent-for-Disaster-Resource-and-Volunteer-Allocation

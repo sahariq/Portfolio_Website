@@ -1,6 +1,6 @@
 "use client"
 
-import { memo, useCallback, useEffect, useState, type CSSProperties } from "react"
+import { memo, useCallback, useEffect, useMemo, useState, type CSSProperties } from "react"
 import { Minus, Square, X, Copy } from "lucide-react"
 import { useWindowStore } from "@/store/window-store"
 import { useSettingsStore } from "@/store/settings-store"
@@ -16,6 +16,8 @@ import {
 import { AppRenderer } from "@/apps/app-renderer"
 import { AppErrorBoundary } from "./app-error-boundary"
 import { useContextMenu } from "./context-menu"
+import { WindowFrameContext, type WindowFrame } from "./window-frame"
+import { apps } from "@/apps/registry"
 import type { MenuEntry } from "@/store/context-menu-store"
 import { cn } from "@/lib/utils"
 import type { WindowState } from "@/types/os"
@@ -181,6 +183,60 @@ function WindowInner({ win }: WindowProps) {
   const isFloating = !win.isMaximized && !win.snapEdge
   const canResize = !isMobile && isFloating
 
+  // Apps like Chrome draw their own title bar (its tabs live there). On mobile every window
+  // keeps the standard one, which is where the only Close button is.
+  const customTitleBar = !!apps[win.appId]?.customTitleBar && !isMobile
+
+  const controls = (
+    <div className="window-controls flex items-center shrink-0">
+      <button
+        onClick={handleMinimize}
+        className={cn(controlClass, isMobile ? "hidden" : "flex h-8 w-[46px]")}
+        aria-label="Minimize"
+      >
+        <Minus className="h-4 w-4" strokeWidth={1} />
+      </button>
+      <button
+        onClick={handleMaximizeToggle}
+        className={cn(controlClass, isMobile ? "hidden" : "flex h-8 w-[46px]")}
+        aria-label={win.isMaximized ? "Restore" : "Maximize"}
+      >
+        {win.isMaximized || win.snapEdge ? (
+          <Copy className="h-3 w-3 rotate-180" strokeWidth={1.25} />
+        ) : (
+          <Square className="h-2.5 w-2.5" strokeWidth={1.25} />
+        )}
+      </button>
+      <button
+        onClick={handleClose}
+        className={cn(
+          "flex items-center justify-center text-fg transition-colors duration-100",
+          isMobile ? "h-11 w-11" : "h-8 w-[46px]",
+          "hover:bg-close-hover hover:text-white active:bg-close-hover/90",
+        )}
+        aria-label="Close"
+      >
+        <X className="h-4 w-4" strokeWidth={1} />
+      </button>
+    </div>
+  )
+
+  const frame = useMemo<WindowFrame>(
+    () => ({
+      windowId: win.id,
+      isActive,
+      customTitleBar,
+      onDragStart: onTitleBarMouseDown,
+      onToggleMaximize: handleMaximizeToggle,
+      onTitleBarContextMenu,
+      controls,
+      close: handleClose,
+    }),
+    // `controls` is rebuilt every render; the values it depends on are listed instead
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [win.id, win.isMaximized, win.snapEdge, isActive, customTitleBar, onTitleBarMouseDown, handleMaximizeToggle, onTitleBarContextMenu, handleClose, handleMinimize],
+  )
+
   return (
     <>
       {previewSnap && (
@@ -218,59 +274,33 @@ function WindowInner({ win }: WindowProps) {
         }}
       >
         {/* Title bar */}
-        <div
-          className={cn(
-            "window-titlebar flex items-center justify-between select-none shrink-0",
-            // No background of its own: the window's Mica runs through the title bar
-            isMobile ? "h-11" : "h-8",
-          )}
-          onMouseDown={onTitleBarMouseDown}
-          onDoubleClick={handleMaximizeToggle}
-          onContextMenu={onTitleBarContextMenu}
-        >
-          <div className="flex items-center gap-3 pl-3 pr-2 min-w-0">
-            <img src={win.icon} alt="" className="h-4 w-4 object-contain shrink-0" />
-            <span className={cn("text-caption truncate", isActive ? "text-fg" : "text-fg-tertiary")}>{win.title}</span>
-          </div>
+        {!customTitleBar && (
+          <div
+            className={cn(
+              "window-titlebar flex items-center justify-between select-none shrink-0",
+              // No background of its own: the window's Mica runs through the title bar
+              isMobile ? "h-11" : "h-8",
+            )}
+            onMouseDown={onTitleBarMouseDown}
+            onDoubleClick={handleMaximizeToggle}
+            onContextMenu={onTitleBarContextMenu}
+          >
+            <div className="flex items-center gap-3 pl-3 pr-2 min-w-0">
+              <img src={win.icon} alt="" className="h-4 w-4 object-contain shrink-0" />
+              <span className={cn("text-caption truncate", isActive ? "text-fg" : "text-fg-tertiary")}>{win.title}</span>
+            </div>
 
-          <div className="window-controls flex items-center shrink-0">
-            <button
-              onClick={handleMinimize}
-              className={cn(controlClass, isMobile ? "hidden" : "flex h-8 w-[46px]")}
-              aria-label="Minimize"
-            >
-              <Minus className="h-4 w-4" strokeWidth={1} />
-            </button>
-            <button
-              onClick={handleMaximizeToggle}
-              className={cn(controlClass, isMobile ? "hidden" : "flex h-8 w-[46px]")}
-              aria-label={win.isMaximized ? "Restore" : "Maximize"}
-            >
-              {win.isMaximized || win.snapEdge ? (
-                <Copy className="h-3 w-3 rotate-180" strokeWidth={1.25} />
-              ) : (
-                <Square className="h-2.5 w-2.5" strokeWidth={1.25} />
-              )}
-            </button>
-            <button
-              onClick={handleClose}
-              className={cn(
-                "flex items-center justify-center text-fg transition-colors duration-100",
-                isMobile ? "h-11 w-11" : "h-8 w-[46px]",
-                "hover:bg-close-hover hover:text-white active:bg-close-hover/90",
-              )}
-              aria-label="Close"
-            >
-              <X className="h-4 w-4" strokeWidth={1} />
-            </button>
+            {controls}
           </div>
-        </div>
+        )}
 
         {/* Content */}
         <div className="flex-1 overflow-hidden">
-          <AppErrorBoundary appTitle={win.title} onClose={handleClose}>
-            <AppRenderer appId={win.appId} windowId={win.id} payload={win.payload} />
-          </AppErrorBoundary>
+          <WindowFrameContext.Provider value={frame}>
+            <AppErrorBoundary appTitle={win.title} onClose={handleClose}>
+              <AppRenderer appId={win.appId} windowId={win.id} payload={win.payload} />
+            </AppErrorBoundary>
+          </WindowFrameContext.Provider>
         </div>
 
         {canResize &&

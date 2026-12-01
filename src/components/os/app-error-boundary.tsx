@@ -32,19 +32,19 @@ export class AppErrorBoundary extends Component<Props, State> {
     if (!error) return this.props.children
 
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-white/80">
+      <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-fg-secondary">
         <p className="text-base font-medium">{this.props.appTitle} ran into a problem</p>
-        <p className="max-w-sm break-words text-xs text-white/40">{error.message}</p>
+        <p className="max-w-sm break-words text-xs text-fg-tertiary">{error.message}</p>
         <div className="mt-1 flex gap-2">
           <button
             onClick={() => this.setState({ error: null })}
-            className="rounded-md border border-white/20 bg-white/5 px-3 py-1.5 text-sm hover:bg-white/10"
+            className="rounded-control border border-stroke-surface bg-card-fill px-3 py-1.5 text-sm hover:bg-subtle-hover"
           >
             Try again
           </button>
           <button
             onClick={this.props.onClose}
-            className="rounded-md border border-white/20 bg-white/5 px-3 py-1.5 text-sm hover:bg-white/10"
+            className="rounded-control border border-stroke-surface bg-card-fill px-3 py-1.5 text-sm hover:bg-subtle-hover"
           >
             Close
           </button>

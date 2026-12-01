@@ -1,5 +1,9 @@
 "use client"
 
+import { SquareTerminal } from "lucide-react"
+import { TitleBarTabs, tabAfterClosing } from "@/components/os/title-bar-tabs"
+import { useWindowFrame } from "@/components/os/window-frame"
+import { cn } from "@/lib/utils"
 import { useState, useRef, useEffect, type KeyboardEvent } from "react"
 import { useWindowStore } from "@/store/window-store"
 import { apps } from "@/apps/registry"
@@ -91,6 +95,8 @@ const APP_ALIASES: Record<string, string> = {
   explorer: "file-explorer",
   pc: "my-computer",
   chrome: "browser",
+  duckduckgo: "browser",
+  ddg: "browser",
   code: "monaco",
   editor: "monaco",
   resume: "pdf",
@@ -107,7 +113,8 @@ function Prompt() {
   )
 }
 
-export function Terminal() {
+/** One shell: its own scrollback and command history. Each tab has one. */
+function TerminalSession({ active }: { active: boolean }) {
   const openWindow = useWindowStore((s) => s.openWindow)
   const [history, setHistory] = useState<HistoryEntry[]>([{ command: "", output: WELCOME }])
   const [currentCommand, setCurrentCommand] = useState("")
@@ -237,10 +244,15 @@ export function Terminal() {
     }
   }
 
+  // Typing should work as soon as a tab is shown
+  useEffect(() => {
+    if (active) inputRef.current?.focus()
+  }, [active])
+
   return (
     <div
       ref={containerRef}
-      className="h-full bg-[#0c0c0c] p-4 font-mono text-sm overflow-auto cursor-text select-text"
+      className={cn("min-h-0 flex-1 overflow-auto p-4 font-mono text-sm cursor-text select-text", !active && "hidden")}
       onClick={() => inputRef.current?.focus()}
     >
       {history.map((entry, i) => (
@@ -271,6 +283,50 @@ export function Terminal() {
           spellCheck={false}
           autoFocus
         />
+      </div>
+    </div>
+  )
+}
+
+// Windows Terminal's default background. The active tab is the same colour, so the tab
+// and the shell read as one surface.
+const TERMINAL_BG = "#0c0c0c"
+
+export function Terminal() {
+  const frame = useWindowFrame()
+  const nextId = useRef(1)
+  const [tabs, setTabs] = useState([{ id: 0, title: "Ubuntu" }])
+  const [activeId, setActiveId] = useState(0)
+
+  const addTab = () => {
+    const id = nextId.current++
+    setTabs((prev) => [...prev, { id, title: "Ubuntu" }])
+    setActiveId(id)
+  }
+
+  const closeTab = (id: number) => {
+    const next = tabAfterClosing(tabs, id, activeId)
+    if (next === null) return frame?.close()
+    setActiveId(next)
+    setTabs((prev) => prev.filter((t) => t.id !== id))
+  }
+
+  return (
+    <div className="flex h-full flex-col">
+      <TitleBarTabs
+        tabs={tabs.map((t) => ({ ...t, icon: <SquareTerminal className="size-4" strokeWidth={1.5} /> }))}
+        activeId={activeId}
+        onSelect={setActiveId}
+        onClose={closeTab}
+        onAdd={addTab}
+        addLabel="New tab"
+        activeColor={TERMINAL_BG}
+      />
+      {/* Every session stays mounted, so switching tabs keeps its scrollback */}
+      <div className="flex min-h-0 flex-1 flex-col" style={{ backgroundColor: TERMINAL_BG }}>
+        {tabs.map((tab) => (
+          <TerminalSession key={tab.id} active={tab.id === activeId} />
+        ))}
       </div>
     </div>
   )

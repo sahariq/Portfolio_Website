@@ -27,10 +27,10 @@ export function PaintToolbar() {
   } = usePaint()
 
   const toolButtonClass = (tool: string) =>
-    `px-3 py-1.5 rounded border text-xs font-medium transition-colors ${
+    `px-3 py-1.5 rounded-control border text-xs font-medium transition-colors ${
       currentTool === tool
-        ? "bg-[#0ea5e9] border-[#0ea5e9] text-black"
-        : "bg-[#1f1f1f] border-white/10 text-white/80 hover:bg-[#2a2a2a]"
+        ? "bg-brand border-brand text-on-brand"
+        : "bg-solid-base border-divider text-fg-secondary hover:bg-solid-tertiary"
     }`
 
   const adjustZoom = (nextZoom: number) => {
@@ -38,8 +38,8 @@ export function PaintToolbar() {
   }
 
   return (
-    <div className="border-b border-white/10 bg-[#181818] px-3 py-2">
-      <div className="mb-2 text-xs font-semibold text-white/60">Tools</div>
+    <div className="border-b border-divider bg-solid-secondary px-3 py-2">
+      <div className="mb-2 text-xs font-semibold text-fg-tertiary">Tools</div>
       <div className="flex flex-wrap items-center gap-2">
         {/* Core Tools */}
         <button className={toolButtonClass("brush")} onClick={() => setCurrentTool("brush")} title="Brush (B)">
@@ -69,7 +69,7 @@ export function PaintToolbar() {
           Mag
         </button>
 
-        <div className="mx-2 h-6 w-px bg-white/10" />
+        <div className="mx-2 h-6 w-px bg-control" />
 
         {/* Shape Tools */}
         <button className={toolButtonClass("line")} onClick={() => setCurrentTool("line")} title="Line (L)">
@@ -82,30 +82,30 @@ export function PaintToolbar() {
           Ellipse
         </button>
 
-        <div className="mx-2 h-6 w-px bg-white/10" />
+        <div className="mx-2 h-6 w-px bg-control" />
 
         {/* Shape Fill */}
-        <label className="flex items-center gap-1.5 text-xs text-white/80">
+        <label className="flex items-center gap-1.5 text-xs text-fg-secondary">
           <input
             type="checkbox"
             checked={fillShapes}
             onChange={(event) => setFillShapes(event.target.checked)}
-            className="h-3.5 w-3.5 rounded border-white/15 bg-[#111]"
+            className="h-3.5 w-3.5 rounded-control border-stroke-surface bg-[#111]"
             title="Fill Shapes (F)"
           />
           Fill
         </label>
 
-        <div className="mx-2 h-6 w-px bg-white/10" />
+        <div className="mx-2 h-6 w-px bg-control" />
 
         {/* Color Controls */}
-        <label className="flex items-center gap-2 text-xs text-white/80">
+        <label className="flex items-center gap-2 text-xs text-fg-secondary">
           Color
           <input
             type="color"
             value={primaryColor}
             onChange={(event) => setPrimaryColor(event.target.value)}
-            className="h-8 w-10 cursor-pointer rounded border border-white/10 bg-transparent p-0"
+            className="h-8 w-10 cursor-pointer rounded-control border border-divider bg-transparent p-0"
             aria-label="Brush color"
           />
         </label>
@@ -115,17 +115,17 @@ export function PaintToolbar() {
               key={swatch}
               type="button"
               onClick={() => setPrimaryColor(swatch)}
-              className="h-5 w-5 rounded border border-white/25"
+              className="h-5 w-5 rounded-control border border-stroke-surface"
               style={{ backgroundColor: swatch }}
               aria-label={`Set color ${swatch}`}
             />
           ))}
         </div>
 
-        <div className="mx-2 h-6 w-px bg-white/10" />
+        <div className="mx-2 h-6 w-px bg-control" />
 
         {/* Size Control */}
-        <label className="flex items-center gap-2 text-xs text-white/80">
+        <label className="flex items-center gap-2 text-xs text-fg-secondary">
           Size
           <input
             type="range"
@@ -136,11 +136,11 @@ export function PaintToolbar() {
             className="w-24"
             aria-label="Brush size"
           />
-          <span className="w-7 text-right text-white/60">{brushSize}</span>
+          <span className="w-7 text-right text-fg-tertiary">{brushSize}</span>
         </label>
 
         {/* Opacity Control */}
-        <label className="flex items-center gap-2 text-xs text-white/80">
+        <label className="flex items-center gap-2 text-xs text-fg-secondary">
           Opacity
           <input
             type="range"
@@ -151,37 +151,37 @@ export function PaintToolbar() {
             className="w-24"
             aria-label="Brush opacity"
           />
-          <span className="w-8 text-right text-white/60">{opacity}%</span>
+          <span className="w-8 text-right text-fg-tertiary">{opacity}%</span>
         </label>
 
-        <div className="mx-2 h-6 w-px bg-white/10" />
+        <div className="mx-2 h-6 w-px bg-control" />
 
         {/* History */}
         <button
-          className="rounded border border-white/10 bg-[#1f1f1f] px-3 py-1.5 text-xs text-white/80 transition-colors hover:bg-[#2a2a2a] disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-control border border-divider bg-solid-base px-3 py-1.5 text-xs text-fg-secondary transition-colors hover:bg-solid-tertiary disabled:cursor-not-allowed disabled:opacity-40"
           onClick={undo}
           disabled={!canUndo}
         >
           Undo
         </button>
         <button
-          className="rounded border border-white/10 bg-[#1f1f1f] px-3 py-1.5 text-xs text-white/80 transition-colors hover:bg-[#2a2a2a] disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-control border border-divider bg-solid-base px-3 py-1.5 text-xs text-fg-secondary transition-colors hover:bg-solid-tertiary disabled:cursor-not-allowed disabled:opacity-40"
           onClick={redo}
           disabled={!canRedo}
         >
           Redo
         </button>
 
-        <div className="mx-2 h-6 w-px bg-white/10" />
+        <div className="mx-2 h-6 w-px bg-control" />
 
         {/* Zoom Control */}
         <button
-          className="rounded border border-white/10 bg-[#1f1f1f] px-2 py-1.5 text-xs text-white/80 transition-colors hover:bg-[#2a2a2a]"
+          className="rounded-control border border-divider bg-solid-base px-2 py-1.5 text-xs text-fg-secondary transition-colors hover:bg-solid-tertiary"
           onClick={() => adjustZoom(zoom - 25)}
         >
           -
         </button>
-        <label className="flex items-center gap-2 text-xs text-white/80">
+        <label className="flex items-center gap-2 text-xs text-fg-secondary">
           <input
             type="range"
             min={MIN_ZOOM}
@@ -192,10 +192,10 @@ export function PaintToolbar() {
             className="w-20"
             aria-label="Zoom level"
           />
-          <span className="w-10 text-right text-white/60">{zoom}%</span>
+          <span className="w-10 text-right text-fg-tertiary">{zoom}%</span>
         </label>
         <button
-          className="rounded border border-white/10 bg-[#1f1f1f] px-2 py-1.5 text-xs text-white/80 transition-colors hover:bg-[#2a2a2a]"
+          className="rounded-control border border-divider bg-solid-base px-2 py-1.5 text-xs text-fg-secondary transition-colors hover:bg-solid-tertiary"
           onClick={() => adjustZoom(zoom + 25)}
         >
           +

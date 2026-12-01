@@ -151,11 +151,11 @@ export function PhotoViewer({ appId, initialFolderPath = '/public' }: PhotoViewe
   // Render error state
   if (error && !currentMediaFile) {
     return (
-      <div className="flex flex-col h-full w-full bg-[#1a1a1a] text-white dark">
+      <div className="flex flex-col h-full w-full bg-solid-secondary text-fg dark">
         <div className="flex-1 flex items-center justify-center p-4">
-          <div className="max-w-md w-full bg-[#2a2a2a] border border-red-500/30 rounded-lg p-6">
-            <h2 className="text-lg font-semibold text-white mb-2">Error Loading Folder</h2>
-            <p className="text-sm text-white/80 mb-4">{error}</p>
+          <div className="max-w-md w-full bg-solid-tertiary border border-red-500/30 rounded-overlay p-6">
+            <h2 className="text-lg font-semibold text-fg mb-2">Error Loading Folder</h2>
+            <p className="text-sm text-fg-secondary mb-4">{error}</p>
             <button
               onClick={() => {
                 setError(null)
@@ -164,7 +164,7 @@ export function PhotoViewer({ appId, initialFolderPath = '/public' }: PhotoViewe
                   currentFolderPath: initialFolderPath,
                 }))
               }}
-              className="w-full px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors"
+              className="w-full px-4 py-2 rounded-control bg-brand hover:bg-brand-hover active:bg-brand-pressed text-on-brand text-sm font-medium transition-colors"
             >
               Retry
             </button>
@@ -177,11 +177,11 @@ export function PhotoViewer({ appId, initialFolderPath = '/public' }: PhotoViewe
   // Render loading state
   if (isLoading) {
     return (
-      <div className="flex flex-col h-full w-full bg-[#1a1a1a] text-white dark">
+      <div className="flex flex-col h-full w-full bg-solid-secondary text-fg dark">
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
-            <div className="w-8 h-8 border-4 border-white/20 border-t-white rounded-full animate-spin mx-auto mb-4" />
-            <p className="text-sm text-white/60">Loading media files...</p>
+            <div className="w-8 h-8 border-4 border-stroke-surface border-t-white rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-sm text-fg-tertiary">Loading media files...</p>
           </div>
         </div>
       </div>
@@ -191,9 +191,9 @@ export function PhotoViewer({ appId, initialFolderPath = '/public' }: PhotoViewe
   // Render empty state
   if (state.mediaFiles.length === 0) {
     return (
-      <div className="flex flex-col h-full w-full bg-[#1a1a1a] text-white dark">
+      <div className="flex flex-col h-full w-full bg-solid-secondary text-fg dark">
         <div className="flex-1 flex items-center justify-center">
-          <div className="text-center text-white/50">
+          <div className="text-center text-fg-tertiary">
             <p className="text-lg">No media files found</p>
             <p className="text-sm">The selected folder contains no supported image or video files</p>
           </div>
@@ -226,18 +226,18 @@ export function PhotoViewer({ appId, initialFolderPath = '/public' }: PhotoViewe
   return (
     <div
       id={`photo-viewer-${appId}`}
-      className="flex flex-col h-full w-full bg-[#1a1a1a] text-white dark"
+      className="flex flex-col h-full w-full bg-solid-secondary text-fg dark"
     >
       {/* Header with view mode selector */}
-      <div className="flex items-center gap-3 px-4 py-3 border-b border-white/10 shrink-0">
+      <div className="flex items-center gap-3 px-4 py-3 border-b border-divider shrink-0">
         <h2 className="text-lg font-semibold m-0">Photo Viewer</h2>
         <div className="flex gap-2 ml-auto">
           <button
             onClick={() => handleViewModeChange('single')}
-            className={`px-3 py-2 rounded-lg border transition-colors text-sm ${
+            className={`px-3 py-2 rounded-overlay border transition-colors text-sm ${
               state.mode === 'single'
-                ? 'bg-white/20 border-white/30'
-                : 'border-white/18 bg-white/5 hover:bg-white/10'
+                ? 'bg-control-hover border-stroke-surface'
+                : 'border-stroke-surface bg-card-fill hover:bg-subtle-hover'
             }`}
             title="Single image view"
           >
@@ -245,10 +245,10 @@ export function PhotoViewer({ appId, initialFolderPath = '/public' }: PhotoViewe
           </button>
           <button
             onClick={() => handleViewModeChange('grid')}
-            className={`px-3 py-2 rounded-lg border transition-colors text-sm ${
+            className={`px-3 py-2 rounded-overlay border transition-colors text-sm ${
               state.mode === 'grid'
-                ? 'bg-white/20 border-white/30'
-                : 'border-white/18 bg-white/5 hover:bg-white/10'
+                ? 'bg-control-hover border-stroke-surface'
+                : 'border-stroke-surface bg-card-fill hover:bg-subtle-hover'
             }`}
             title="Thumbnail grid view"
           >
@@ -256,10 +256,10 @@ export function PhotoViewer({ appId, initialFolderPath = '/public' }: PhotoViewe
           </button>
           <button
             onClick={() => handleViewModeChange('slideshow')}
-            className={`px-3 py-2 rounded-lg border transition-colors text-sm ${
+            className={`px-3 py-2 rounded-overlay border transition-colors text-sm ${
               state.mode === 'slideshow'
-                ? 'bg-white/20 border-white/30'
-                : 'border-white/18 bg-white/5 hover:bg-white/10'
+                ? 'bg-control-hover border-stroke-surface'
+                : 'border-stroke-surface bg-card-fill hover:bg-subtle-hover'
             }`}
             title="Slideshow view"
           >
@@ -267,7 +267,7 @@ export function PhotoViewer({ appId, initialFolderPath = '/public' }: PhotoViewe
           </button>
           <button
             onClick={() => handleViewModeChange('fullscreen')}
-            className="px-3 py-2 rounded-lg border border-white/18 bg-white/5 hover:bg-white/10 transition-colors text-sm"
+            className="px-3 py-2 rounded-overlay border border-stroke-surface bg-card-fill hover:bg-subtle-hover transition-colors text-sm"
             title="Full-screen view (F)"
           >
             Full-screen

@@ -1,0 +1,61 @@
+/*
+ * Google Chrome's own palette (dark mode, the 2023 "refresh" design).
+ *
+ * Chrome is not a Fluent app: it brings its own colours, shapes and metrics to every OS.
+ * So the fake Chrome deliberately does NOT use the --fl-* tokens. Its colours live here as
+ * CSS variables on .chrome-theme, which lets an Incognito window swap the whole palette by
+ * overriding the variables, with no changes to any component.
+ *
+ * Values are matched by eye to Chrome on Windows 11, not taken from Chromium's source.
+ */
+.chrome-theme {
+  --cr-frame: #1f1f1f; /* tab strip / title bar */
+  --cr-frame-inactive: #2b2b2b; /* tab strip when the window isn't focused */
+  --cr-toolbar: #3c3c3c; /* active tab, toolbar, bookmarks bar, new tab page */
+  --cr-omnibox: #282828;
+  --cr-omnibox-hover: #2f2f2f;
+  --cr-popup: #1f1f1f; /* omnibox dropdown, bubbles */
+  --cr-text: #e3e3e3;
+  --cr-text-2: #c7c7c7;
+  --cr-text-3: #9e9e9e;
+  --cr-hover: rgba(255, 255, 255, 0.1);
+  --cr-pressed: rgba(255, 255, 255, 0.16);
+  --cr-divider: rgba(255, 255, 255, 0.14);
+  --cr-accent: #a8c7fa;
+  --cr-on-accent: #062e6f;
+  --cr-page: #202124; /* chrome:// pages and error pages */
+  --cr-card: #292a2d;
+  --cr-link: #8ab4f8;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  color: var(--cr-text);
+}
+
+.chrome-theme[data-incognito="true"] {
+  --cr-frame: #121314;
+  --cr-frame-inactive: #1b1c1d;
+  --cr-toolbar: #2d2f31;
+  --cr-omnibox: #1c1d1f;
+  --cr-omnibox-hover: #232527;
+  --cr-popup: #1c1d1f;
+}
+
+/* Tailwind classes for the palette: bg-cr-toolbar, text-cr-text-2, border-cr-divider … */
+@theme inline {
+  --color-cr-frame: var(--cr-frame);
+  --color-cr-frame-inactive: var(--cr-frame-inactive);
+  --color-cr-toolbar: var(--cr-toolbar);
+  --color-cr-omnibox: var(--cr-omnibox);
+  --color-cr-omnibox-hover: var(--cr-omnibox-hover);
+  --color-cr-popup: var(--cr-popup);
+  --color-cr-text: var(--cr-text);
+  --color-cr-text-2: var(--cr-text-2);
+  --color-cr-text-3: var(--cr-text-3);
+  --color-cr-hover: var(--cr-hover);
+  --color-cr-pressed: var(--cr-pressed);
+  --color-cr-divider: var(--cr-divider);
+  --color-cr-accent: var(--cr-accent);
+  --color-cr-on-accent: var(--cr-on-accent);
+  --color-cr-page: var(--cr-page);
+  --color-cr-card: var(--cr-card);
+  --color-cr-link: var(--cr-link);
+}

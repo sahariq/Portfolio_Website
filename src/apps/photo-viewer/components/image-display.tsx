@@ -256,7 +256,7 @@ export function ImageDisplay({
       </div>
 
       {/* Zoom level indicator */}
-      <div className="absolute bottom-4 right-4 bg-black/70 px-3 py-2 rounded text-white text-sm">
+      <div className="absolute bottom-4 right-4 bg-black/70 px-3 py-2 rounded-control text-fg text-sm">
         {Math.round(zoomLevel * 100)}%
       </div>
     </div>

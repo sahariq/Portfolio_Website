@@ -30,6 +30,8 @@ export interface AppDefinition {
   minWidth?: number
   minHeight?: number
   allowMultiple?: boolean
+  /** The app draws its own title bar (see components/os/window-frame.tsx) */
+  customTitleBar?: boolean
 }
 
 export interface DesktopIconData {

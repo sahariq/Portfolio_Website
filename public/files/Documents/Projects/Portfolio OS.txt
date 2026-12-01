@@ -1,0 +1,13 @@
+Portfolio OS — Windows Style
+============================
+
+Feb 2026
+
+This site: a desktop-style portfolio with draggable windows, taskbar, start menu and built-in apps.
+
+Highlights
+  - Custom window manager on Zustand.
+  - Resume viewer, file explorer, terminal and more.
+
+Stack   Next.js, React, TypeScript, Zustand, Tailwind
+

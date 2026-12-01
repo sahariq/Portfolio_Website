@@ -17,6 +17,8 @@ interface WindowStore {
   maximizeWindow: (id: string) => void
   restoreWindow: (id: string) => void
   focusWindow: (id: string) => void
+  /** Shown in the title bar and the taskbar tooltip, e.g. "Wikipedia - DuckDuckGo" */
+  setWindowTitle: (id: string, title: string) => void
   updateWindowPosition: (id: string, x: number, y: number) => void
   updateWindowSize: (id: string, width: number, height: number) => void
   snapWindow: (id: string, edge: "left" | "right" | "top" | null) => void
@@ -100,6 +102,14 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
         windows,
         activeWindowId: state.activeWindowId === id ? topWindowId(windows) : state.activeWindowId,
       }
+    })
+  },
+
+  setWindowTitle: (id, title) => {
+    set((state) => {
+      // Returning the same state object when nothing changed avoids re-rendering every window
+      if (state.windows.find((w) => w.id === id)?.title === title) return state
+      return { windows: state.windows.map((w) => (w.id === id ? { ...w, title } : w)) }
     })
   },
 
