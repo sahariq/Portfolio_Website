@@ -1,0 +1,12 @@
+RAG FYP Handbook Assistant
+==========================
+
+2025
+
+Document retrieval assistant with ingestion, chunking, embedding and retrieval pipelines.
+
+Highlights
+  - Demonstrates an enterprise knowledge assistant pattern.
+
+Stack   Python, LangChain, RAG, Vector DB, LLMs
+

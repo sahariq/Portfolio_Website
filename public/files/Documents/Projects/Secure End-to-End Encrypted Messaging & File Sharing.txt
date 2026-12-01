@@ -1,0 +1,14 @@
+Secure End-to-End Encrypted Messaging & File Sharing
+====================================================
+
+FAST-NUCES | Dec 2025
+
+E2EE platform with ECDH key exchange, ECDSA signatures and AES-256-GCM; the server never sees plaintext.
+
+Highlights
+  - 70%+ of the cryptographic logic implemented from scratch.
+  - Replay defence (nonce deduplication, timestamps, sequence numbers) and audit logging.
+  - STRIDE threat model with MITM and replay attack demonstrations.
+
+Stack   React, Web Crypto API, Node.js, Express, MongoDB, IndexedDB
+Source  https://github.com/sahariq/Secure-End-to-End-Encrypted-Messaging-File-Sharing-System

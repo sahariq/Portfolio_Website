@@ -1,0 +1,60 @@
+Skills
+======
+
+AI / LLM
+  - LLM integration
+  - LangChain
+  - RAG
+  - Vector databases
+  - Embeddings
+  - Prompt engineering
+  - Agentic workflows
+  - SHAP / LIME
+
+Backend
+  - Python
+  - FastAPI
+  - Node.js
+  - Express
+  - Django
+  - REST APIs
+  - WebSockets
+  - PostgreSQL
+  - MongoDB
+
+Frontend
+  - React
+  - Vue.js
+  - Next.js
+  - TypeScript
+  - JavaScript
+  - HTML5
+  - CSS3
+  - Tailwind
+  - Pinia / Vuex
+
+Cloud / DevOps
+  - Docker
+  - AWS (EC2, S3, RDS)
+  - Vercel
+  - Netlify
+  - GitHub Actions
+  - CI/CD
+
+Product
+  - Roadmapping
+  - PRDs
+  - Sprint planning
+  - Stakeholder management
+  - Customer discovery
+  - UX audits
+
+Tools
+  - Git
+  - GitHub
+  - Jira
+  - Trello
+  - Notion
+  - Firebase
+  - Figma
+  - Excel

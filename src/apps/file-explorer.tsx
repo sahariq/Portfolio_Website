@@ -25,7 +25,6 @@ import {
   Music,
   PanelRight,
   Pin,
-  Plus,
   RotateCw,
   Scissors,
   Search,
@@ -33,11 +32,11 @@ import {
   SquarePen,
   Trash2,
   Video,
-  X,
 } from "lucide-react"
 import { apps } from "@/apps/registry"
 import { VirtualFileSystem } from "@/apps/photo-viewer/lib/virtual-file-system"
 import type { FileMetadata } from "@/apps/photo-viewer/lib/file-system-types"
+import { TitleBarTabs, tabAfterClosing } from "@/components/os/title-bar-tabs"
 import { useWindowFrame } from "@/components/os/window-frame"
 import { profile } from "@/content/profile"
 import { cn } from "@/lib/utils"
@@ -79,10 +78,9 @@ const KNOWN_FOLDERS: { name: string; icon: typeof Home; color: string }[] = [
   { name: "Videos", icon: Video, color: "#b98cf2" },
 ]
 
-const DRIVES = [
-  { name: "Local Disk (C:)", path: "/C", used: 0.62, free: "178 GB free of 476 GB" },
-  { name: "Data (D:)", path: "/D", used: 0.31, free: "642 GB free of 931 GB" },
-]
+// One drive. Its contents are the user folders, so opening it never leads to a dead end.
+const DRIVE_C = "/C"
+const DRIVES = [{ name: "Local Disk (C:)", path: DRIVE_C, used: 0.62, free: "178 GB free of 476 GB" }]
 
 function titleOf(path: string) {
   if (path === HOME) return "Home"
@@ -270,8 +268,8 @@ function ExplorerPane({ tabId, initialPath, payload, active, onPathChange, onOpe
   // Load the folder whenever the path changes. Search filters at render time, so typing never refetches.
   useEffect(() => {
     setLoadError(null)
-    if (path === HOME || path === RECYCLE_BIN) {
-      setLoaded(path === HOME ? homeItems : [])
+    if (path === HOME || path === RECYCLE_BIN || path === DRIVE_C) {
+      setLoaded(path === RECYCLE_BIN ? [] : homeItems)
       setIsLoading(false)
       return
     }
@@ -338,7 +336,7 @@ function ExplorerPane({ tabId, initialPath, payload, active, onPathChange, onOpe
   const items = useMemo(() => {
     const q = search.trim().toLowerCase()
     const filtered = q ? loaded.filter((item) => item.name.toLowerCase().includes(q)) : loaded
-    if (path === HOME) return filtered // Home keeps Windows' fixed order
+    if (path === HOME || path === DRIVE_C) return filtered // these keep Windows' fixed order
     const value = (item: FileItem) =>
       sort.key === "size" ? (item.size ?? -1) : sort.key === "modified" ? (item.modified?.getTime() ?? 0) : sort.key === "type" ? typeName(item) : ""
     return [...filtered].sort((a, b) => {
@@ -360,6 +358,7 @@ function ExplorerPane({ tabId, initialPath, payload, active, onPathChange, onOpe
     // Files are served from /public/files, so /Documents/x.pdf lives at /files/Documents/x.pdf
     else if (name.endsWith(".txt") || name.endsWith(".md")) openWindow(apps.notepad, { filePath: `/files${item.path}` })
     else if (name.endsWith(".pdf")) openWindow(apps.pdf, { file: `/files${item.path}` })
+    else if (/\.(png|jpe?g|gif|webp)$/.test(name)) openWindow(apps.photos, { file: `/files${item.path.split("/").map(encodeURIComponent).join("/")}` })
   }
 
   // ---- menus ----
@@ -820,7 +819,13 @@ interface ExplorerTab {
   initialPath: string
 }
 
-const stop = (e: React.MouseEvent) => e.stopPropagation()
+/** The icon for a location, used on its tab */
+function PlaceIcon({ path }: { path: string }) {
+  if (path === HOME) return <Home className="size-4" strokeWidth={1.5} />
+  if (path === THIS_PC) return <Monitor className="size-4 text-brand" strokeWidth={1.5} />
+  if (path === RECYCLE_BIN) return <Trash2 className="size-4" strokeWidth={1.5} />
+  return <ItemIcon item={{ name: titleOf(path), kind: path === DRIVE_C ? "drive" : "folder" }} className="size-4" />
+}
 
 export function FileExplorer({ appId, payload }: FileExplorerProps) {
   const frame = useWindowFrame()
@@ -846,14 +851,11 @@ export function FileExplorer({ appId, payload }: FileExplorerProps) {
   }, [])
 
   const closeTab = (id: number) => {
-    const remaining = tabs.filter((t) => t.id !== id)
+    const next = tabAfterClosing(tabs, id, activeId)
     // Closing the last tab closes the window
-    if (remaining.length === 0) return frame?.close()
-    if (id === activeId) {
-      const closedAt = tabs.findIndex((t) => t.id === id)
-      setActiveId((tabs[closedAt + 1] ?? remaining[remaining.length - 1]).id)
-    }
-    setTabs(remaining)
+    if (next === null) return frame?.close()
+    setActiveId(next)
+    setTabs((prev) => prev.filter((t) => t.id !== id))
   }
 
   // useCallback keeps this the same function between renders, so the panes' effects
@@ -865,82 +867,17 @@ export function FileExplorer({ appId, payload }: FileExplorerProps) {
 
   return (
     <div className="flex h-full select-none flex-col text-fg">
-      {/* Tab strip. It doubles as the title bar: its empty area drags the window. */}
-      <div
-        className="flex h-10 shrink-0 items-end"
-        onMouseDown={frame?.onDragStart}
-        onDoubleClick={frame?.onToggleMaximize}
-        onContextMenu={frame?.onTitleBarContextMenu}
-      >
-        <div role="tablist" className="flex h-8 min-w-0 items-end pl-2">
-          {tabs.map((tab) => {
-            const tabPath = paths[tab.id] ?? tab.initialPath
-            const isActive = tab.id === activeId
-            return (
-              <div
-                key={tab.id}
-                role="tab"
-                aria-selected={isActive}
-                title={titleOf(tabPath)}
-                onMouseDown={(e) => {
-                  e.stopPropagation()
-                  if (e.button === 1) return e.preventDefault()
-                  if (e.button === 0) setActiveId(tab.id)
-                }}
-                // Middle-click closes a tab
-                onAuxClick={(e) => e.button === 1 && closeTab(tab.id)}
-                onDoubleClick={stop}
-                className={cn(
-                  "group relative flex h-8 w-60 min-w-0 shrink items-center gap-2 rounded-t-overlay pl-3 pr-1.5 text-caption",
-                  isActive
-                    ? // The active tab is the colour of the toolbar below and flows into it. The
-                      // pseudo-elements are the small outward curves at its feet.
-                      "z-10 bg-solid-quarternary before:pointer-events-none before:absolute before:bottom-0 before:-left-2 before:size-2 before:rounded-br-[8px] before:shadow-[4px_4px_0_4px_var(--fl-solid-quarternary)] after:pointer-events-none after:absolute after:bottom-0 after:-right-2 after:size-2 after:rounded-bl-[8px] after:shadow-[-4px_4px_0_4px_var(--fl-solid-quarternary)]"
-                    : "text-fg-secondary hover:bg-subtle-hover",
-                )}
-              >
-                <span className="flex shrink-0">
-                  {tabPath === HOME ? (
-                    <Home className="size-4" strokeWidth={1.5} />
-                  ) : tabPath === THIS_PC ? (
-                    <Monitor className="size-4 text-brand" strokeWidth={1.5} />
-                  ) : tabPath === RECYCLE_BIN ? (
-                    <Trash2 className="size-4" strokeWidth={1.5} />
-                  ) : (
-                    <ItemIcon item={{ name: titleOf(tabPath), kind: tabPath.lastIndexOf("/") === 0 && /^\/[CD]$/.test(tabPath) ? "drive" : "folder" }} className="size-4" />
-                  )}
-                </span>
-                <span className="min-w-0 flex-1 truncate">{titleOf(tabPath)}</span>
-                <button
-                  aria-label="Close tab"
-                  onMouseDown={stop}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    closeTab(tab.id)
-                  }}
-                  className="flex size-6 shrink-0 items-center justify-center rounded-control outline-none hover:bg-subtle-hover active:bg-subtle-pressed"
-                >
-                  <X className="size-3.5" strokeWidth={1.5} />
-                </button>
-              </div>
-            )
-          })}
-        </div>
-        <button
-          aria-label="Add new tab"
-          title="Add new tab"
-          onMouseDown={stop}
-          onDoubleClick={stop}
-          onClick={() => addTab()}
-          className="mb-1 ml-2 flex size-7 shrink-0 items-center justify-center rounded-control outline-none hover:bg-subtle-hover active:bg-subtle-pressed"
-        >
-          <Plus className="size-4" strokeWidth={1.5} />
-        </button>
-        <div className="min-w-8 flex-1 self-stretch" />
-        <div className="self-start" onMouseDown={stop} onDoubleClick={stop}>
-          {frame?.customTitleBar && frame.controls}
-        </div>
-      </div>
+      <TitleBarTabs
+        tabs={tabs.map((tab) => {
+          const tabPath = paths[tab.id] ?? tab.initialPath
+          return { id: tab.id, title: titleOf(tabPath), icon: <PlaceIcon path={tabPath} /> }
+        })}
+        activeId={activeId}
+        onSelect={setActiveId}
+        onClose={closeTab}
+        onAdd={() => addTab()}
+        activeColor="var(--fl-solid-quarternary)"
+      />
 
       {tabs.map((tab) => (
         <ExplorerPane

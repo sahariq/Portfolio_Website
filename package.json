@@ -6,6 +6,7 @@
   "scripts": {
     "build": "next build",
     "dev": "next dev",
+    "generate:files": "node scripts/generate-files.mjs",
     "lint": "eslint .",
     "start": "next start"
   },

@@ -1,0 +1,14 @@
+Marka e Haq Parking Management System
+=====================================
+
+One Network | Aug 2026 – Present
+
+Frontend for a real-time parking platform handling booth operations at a major facility.
+
+Highlights
+  - Role-based login (password + biometric fingerprint) routing 6 user types.
+  - Live Car and Bike booth dashboards with occupancy tracking.
+  - Ticketing module with QR-coded receipt generation; responsive glassmorphism UI.
+
+Stack   Vue.js, Vuex
+
