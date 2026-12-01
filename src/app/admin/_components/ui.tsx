@@ -36,12 +36,20 @@ export function Button({
   )
 }
 
+type FieldErrorLike = { message?: string } | undefined
+
+/** Looks up the error at a (possibly nested) path in RHF's errors object. */
+function errorAt(errors: unknown, path: string): string | undefined {
+  // RHF's `get` is typed loosely ({}), so state the shape we actually read.
+  return (get(errors, path) as FieldErrorLike)?.message
+}
+
 /** Reads the validation error for a (possibly nested) field path, e.g. "projects.2.title". */
 export function useFieldError(name: string): string | undefined {
   const {
     formState: { errors },
   } = useFormContext<ContentForm>()
-  return get(errors, name)?.message
+  return errorAt(errors, name)
 }
 
 export function Field({
@@ -188,7 +196,7 @@ export function StringList({ name, label, addLabel = "Add" }: { name: string; la
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-muted-foreground">{label}</span>
             {items.map((item, i) => {
-              const error = get(errors, `${name}.${i}`)?.message as string | undefined
+              const error = errorAt(errors, `${name}.${i}`)
               return (
                 <div key={i} className="flex flex-col gap-1">
                   <div className="group flex items-start gap-1">

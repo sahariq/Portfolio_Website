@@ -1,3 +1,6 @@
+# Dependency install scripts are blocked by default (supply-chain protection).
+# List a package here only if it truly needs to run a build step on install.
 allowBuilds:
-  canvas: set this to true or false
-  unrs-resolver: set this to true or false
+  # Its postinstall only checks for a prebuilt native binary, which pnpm already
+  # installs as a platform-specific optional dependency. No build needed.
+  unrs-resolver: false
