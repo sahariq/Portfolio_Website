@@ -9,7 +9,10 @@ import { StartMenu, type StartMenuRef } from "./start-menu"
 import { pinnedApps, apps } from "@/apps/registry"
 import { useStartMenu } from "@/components/os/hooks/use-start-menu"
 import { cn } from "@/lib/utils"
-import { Search, ChevronUp, Wifi, Volume2, Battery, MessageSquare } from "lucide-react"
+import { Search, ChevronUp, Wifi, Volume2, Battery, MessageSquare, X, Monitor, Settings, FolderOpen, Terminal } from "lucide-react"
+import { useContextMenu } from "./context-menu"
+import type { MenuEntry } from "@/store/context-menu-store"
+import type { AppDefinition } from "@/types/os"
 
 function ClockStandard() {
   const [time, setTime] = useState<Date | null>(null)
@@ -55,6 +58,7 @@ function Tooltip({ children, label }: { children: React.ReactNode; label: string
 
 function TaskbarIconButton({
   onClick,
+  onContextMenu,
   label,
   isActive,
   hasIndicator,
@@ -63,6 +67,7 @@ function TaskbarIconButton({
   dataWindowId,
 }: {
   onClick: () => void
+  onContextMenu?: React.MouseEventHandler<HTMLButtonElement>
   label: string
   isActive?: boolean
   hasIndicator?: boolean
@@ -74,6 +79,7 @@ function TaskbarIconButton({
     <Tooltip label={label}>
       <button
         onClick={onClick}
+        onContextMenu={onContextMenu}
         data-window-id={dataWindowId}
         className={cn(
           "relative flex h-full w-12 items-center justify-center transition-colors duration-75 shrink-0",
@@ -97,11 +103,77 @@ function TaskbarIconButton({
   )
 }
 
+/** Right-click menu for one taskbar app button (pinned app or open window). */
+function useTaskbarAppMenu(app: AppDefinition | undefined, windowIds: string[]) {
+  const { playClose } = useSystemSounds()
+  const getItems = (): MenuEntry[] => {
+    const { openWindow, closeWindow } = useWindowStore.getState()
+    const items: MenuEntry[] = []
+    // Like a Windows jump list: the app's name launches (or focuses) it
+    if (app) items.push({ label: app.title, onSelect: () => openWindow(app) })
+    if (windowIds.length > 0) {
+      if (items.length) items.push({ type: "separator" })
+      items.push({
+        label: windowIds.length > 1 ? "Close all windows" : "Close window",
+        icon: X,
+        onSelect: () => {
+          playClose()
+          windowIds.forEach(closeWindow)
+        },
+      })
+    }
+    return items
+  }
+  return useContextMenu(getItems)
+}
+
+function PinnedAppButton(props: Omit<React.ComponentProps<typeof TaskbarIconButton>, "onContextMenu"> & {
+  app: AppDefinition
+  windowIds: string[]
+}) {
+  const { app, windowIds, ...rest } = props
+  return <TaskbarIconButton {...rest} onContextMenu={useTaskbarAppMenu(app, windowIds)} />
+}
+
+function WindowButton(props: Omit<React.ComponentProps<typeof TaskbarIconButton>, "onContextMenu"> & {
+  appId: string
+  windowId: string
+}) {
+  const { appId, windowId, ...rest } = props
+  return <TaskbarIconButton {...rest} onContextMenu={useTaskbarAppMenu(apps[appId], [windowId])} />
+}
+
 export function Taskbar() {
   const { windows, activeWindowId, focusWindow, minimizeWindow, openWindow } = useWindowStore()
+  const minimizeAll = useWindowStore((s) => s.minimizeAll)
   const { isOpen: startMenuOpen, toggle: toggleStartMenu, close: closeStartMenu, menuRef } = useStartMenu()
   const { playClick } = useSystemSounds()
   const startMenuRef = useRef<StartMenuRef>(null)
+
+  // Right-click on empty taskbar space
+  const onTaskbarContextMenu = useContextMenu(() => [
+    { label: "Show the desktop", icon: Monitor, onSelect: minimizeAll },
+    { type: "separator" },
+    { label: "Taskbar settings", icon: Settings, onSelect: () => openWindow(apps.settings) },
+  ])
+
+  // Right-click on Start: a cut-down version of the Windows "Win+X" power-user menu
+  const onStartContextMenu = useContextMenu(() => [
+    { label: "Terminal", icon: Terminal, onSelect: () => openWindow(apps.terminal) },
+    { type: "separator" },
+    { label: "Settings", icon: Settings, onSelect: () => openWindow(apps.settings) },
+    { label: "File Explorer", icon: FolderOpen, onSelect: () => openWindow(apps["file-explorer"]) },
+    {
+      label: "Search",
+      icon: Search,
+      onSelect: () => {
+        if (!startMenuOpen) toggleStartMenu()
+        setTimeout(() => startMenuRef.current?.focusSearch(), 50)
+      },
+    },
+    { type: "separator" },
+    { label: "Desktop", icon: Monitor, onSelect: minimizeAll },
+  ])
 
   const handleTaskbarItemClick = (windowId: string, isMinimized: boolean) => {
     playClick()
@@ -140,7 +212,12 @@ export function Taskbar() {
       <StartMenu ref={startMenuRef} divRef={menuRef} isOpen={startMenuOpen} onClose={closeStartMenu} />
 
       <div 
-        data-taskbar 
+        data-taskbar
+        onContextMenu={(e) => {
+          // Text fields (the search box) keep the browser's own Cut/Copy/Paste menu
+          if ((e.target as HTMLElement).closest("input, textarea")) return
+          onTaskbarContextMenu(e)
+        }}
         className="fixed bottom-0 left-0 right-0 h-10 bg-[#10141d] border-t border-white/5 flex items-center justify-between z-[9999] select-none text-white text-xs"
         suppressHydrationWarning
       >
@@ -150,6 +227,7 @@ export function Taskbar() {
           {/* Windows Start Button */}
           <button
             data-start-button
+            onContextMenu={onStartContextMenu}
             onClick={() => {
               playClick()
               toggleStartMenu()
@@ -218,8 +296,10 @@ export function Taskbar() {
               const isActive = appWindows.some((w) => w.id === activeWindowId && !w.isMinimized)
 
               return (
-                <TaskbarIconButton
+                <PinnedAppButton
                   key={app.id}
+                  app={app}
+                  windowIds={appWindows.map((w) => w.id)}
                   onClick={() => handlePinnedAppClick(app.id)}
                   label={app.title}
                   isActive={isActive}
@@ -227,7 +307,7 @@ export function Taskbar() {
                   dataWindowId={getWindowIdForApp(app.id)}
                 >
                   <img src={app.icon || "/icons/system/placeholder.svg"} alt={app.title} className="h-5 w-5 object-contain" />
-                </TaskbarIconButton>
+                </PinnedAppButton>
               )
             })}
 
@@ -237,8 +317,10 @@ export function Taskbar() {
                 const isActive = activeWindowId === win.id && !win.isMinimized
 
                 return (
-                  <TaskbarIconButton
+                  <WindowButton
                     key={win.id}
+                    appId={win.appId}
+                    windowId={win.id}
                     onClick={() => handleTaskbarItemClick(win.id, win.isMinimized)}
                     label={win.title}
                     isActive={isActive}
@@ -246,7 +328,7 @@ export function Taskbar() {
                     dataWindowId={win.id}
                   >
                     <img src={win.icon || "/icons/system/placeholder.svg"} alt={win.title} className="h-5 w-5 object-contain" />
-                  </TaskbarIconButton>
+                  </WindowButton>
                 )
               })}
           </div>

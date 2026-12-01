@@ -15,6 +15,8 @@ import {
 } from "@/components/os/hooks/use-window-interactions"
 import { AppRenderer } from "@/apps/app-renderer"
 import { AppErrorBoundary } from "./app-error-boundary"
+import { useContextMenu } from "./context-menu"
+import type { MenuEntry } from "@/store/context-menu-store"
 import { cn } from "@/lib/utils"
 import type { WindowState } from "@/types/os"
 
@@ -140,6 +142,37 @@ function WindowInner({ win }: WindowProps) {
     else maximizeWindow(win.id)
   }, [maximizeWindow, playMaximize, restoreWindow, win.id, win.isMaximized])
 
+  // Right-click the title bar: the classic Windows "system menu".
+  const getTitleBarMenu = useCallback((): MenuEntry[] => {
+    const isFloatingNow = !win.isMaximized && !win.snapEdge
+    return [
+      {
+        label: "Restore",
+        icon: Copy,
+        disabled: isFloatingNow,
+        onSelect: () => {
+          playMaximize()
+          restoreWindow(win.id)
+        },
+      },
+      { label: "Minimize", icon: Minus, onSelect: handleMinimize },
+      {
+        label: "Maximize",
+        icon: Square,
+        disabled: win.isMaximized,
+        onSelect: () => {
+          playMaximize()
+          maximizeWindow(win.id)
+        },
+      },
+      { type: "separator" },
+      // No "Alt+F4" hint: a web page can't catch it, so pressing it would close the browser.
+      { label: "Close", icon: X, onSelect: handleClose },
+    ]
+  }, [handleClose, handleMinimize, maximizeWindow, playMaximize, restoreWindow, win.id, win.isMaximized, win.snapEdge])
+
+  const onTitleBarContextMenu = useContextMenu(getTitleBarMenu)
+
   // Minimized windows stay mounted (just hidden) so apps keep their state:
   // unsaved Notepad text, terminal history, the Explorer's current folder.
   const hidden = win.isMinimized && !isMinimizing
@@ -195,6 +228,7 @@ function WindowInner({ win }: WindowProps) {
           )}
           onMouseDown={onTitleBarMouseDown}
           onDoubleClick={handleMaximizeToggle}
+          onContextMenu={onTitleBarContextMenu}
         >
           <div className="flex items-center gap-2 px-3 min-w-0">
             <img src={win.icon} alt="" className="h-4 w-4 object-contain shrink-0" />

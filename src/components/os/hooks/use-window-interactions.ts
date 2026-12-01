@@ -128,6 +128,12 @@ export function useWindowInteractions(win: WindowState, isMobile: boolean) {
     (e: ReactMouseEvent) => {
       if (isMobile) return
       if ((e.target as HTMLElement).closest(".window-controls")) return
+      // Only the left button drags. Right-click opens the title bar menu, so it must
+      // not start a drag (or un-maximize the window, which it used to).
+      if (e.button !== 0) {
+        focusWindow(win.id)
+        return
+      }
       e.preventDefault()
       focusWindow(win.id)
 
@@ -145,6 +151,7 @@ export function useWindowInteractions(win: WindowState, isMobile: boolean) {
 
   const onResizeStart = useCallback(
     (e: ReactMouseEvent, edge: ResizeEdge) => {
+      if (e.button !== 0) return
       e.preventDefault()
       e.stopPropagation()
       focusWindow(win.id)

@@ -12,6 +12,8 @@ interface WindowStore {
   openWindow: (app: AppDefinition, payload?: WindowPayload) => void
   closeWindow: (id: string) => void
   minimizeWindow: (id: string) => void
+  /** "Show the desktop" */
+  minimizeAll: () => void
   maximizeWindow: (id: string) => void
   restoreWindow: (id: string) => void
   focusWindow: (id: string) => void
@@ -99,6 +101,13 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
         activeWindowId: state.activeWindowId === id ? topWindowId(windows) : state.activeWindowId,
       }
     })
+  },
+
+  minimizeAll: () => {
+    set((state) => ({
+      windows: state.windows.map((w) => (w.isMinimized ? w : { ...w, isMinimized: true })),
+      activeWindowId: null,
+    }))
   },
 
   maximizeWindow: (id) => {
