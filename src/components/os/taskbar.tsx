@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState, useRef, useEffect } from "react"
+import { useState, useRef, useEffect, useCallback } from "react"
 import { useWindowStore } from "@/store/window-store"
 import { useSystemSounds } from "@/components/os/hooks/use-system-sounds"
 import { StartMenu, type StartMenuRef } from "./start-menu"
@@ -11,6 +11,7 @@ import { useStartMenu } from "@/components/os/hooks/use-start-menu"
 import { cn } from "@/lib/utils"
 import { Search, ChevronUp, Wifi, Volume2, BatteryMedium, X, Monitor, Settings, FolderOpen, Terminal } from "lucide-react"
 import { useContextMenu } from "./context-menu"
+import { CalendarFlyout, QuickSettings } from "./taskbar-flyouts"
 import type { MenuEntry } from "@/store/context-menu-store"
 import type { AppDefinition } from "@/types/os"
 
@@ -156,6 +157,9 @@ export function Taskbar() {
   const { isOpen: startMenuOpen, open: openStartMenu, toggle: toggleStartMenu, close: closeStartMenu, menuRef } = useStartMenu()
   const { playClick } = useSystemSounds()
   const startMenuRef = useRef<StartMenuRef>(null)
+  // Only one flyout is open at a time, so one piece of state covers both
+  const [flyout, setFlyout] = useState<"quick" | "calendar" | null>(null)
+  const closeFlyout = useCallback(() => setFlyout(null), [])
 
   // Start focuses its own search box when it opens; if it's already open, focus it directly.
   const openSearch = () => {
@@ -216,6 +220,8 @@ export function Taskbar() {
   return (
     <>
       <StartMenu ref={startMenuRef} divRef={menuRef} isOpen={startMenuOpen} onClose={closeStartMenu} />
+      {flyout === "quick" && <QuickSettings onClose={closeFlyout} />}
+      {flyout === "calendar" && <CalendarFlyout onClose={closeFlyout} />}
 
       {/* Three columns, 1fr | auto | 1fr: the equal outer columns keep the middle one
           centred on the screen no matter how wide the system tray is. */}
@@ -309,15 +315,27 @@ export function Taskbar() {
           </button>
 
           {/* Network, volume and battery share one button in Windows 11 (it opens Quick Settings) */}
-          <button aria-label="Network, volume, battery" className={cn(buttonClass, "gap-2 px-2")}>
+          <button
+            data-flyout-toggle
+            aria-label="Network, volume, battery"
+            aria-expanded={flyout === "quick"}
+            onClick={() => setFlyout(flyout === "quick" ? null : "quick")}
+            className={cn(buttonClass, "gap-2 px-2", flyout === "quick" && "bg-subtle-hover")}
+          >
             <Wifi className="h-4 w-4" strokeWidth={1.5} />
             <Volume2 className="h-4 w-4" strokeWidth={1.5} />
             <BatteryMedium className="h-4 w-4" strokeWidth={1.5} />
           </button>
 
-          <div className={cn(buttonClass, "cursor-default px-2")}>
+          <button
+            data-flyout-toggle
+            aria-label="Date and time"
+            aria-expanded={flyout === "calendar"}
+            onClick={() => setFlyout(flyout === "calendar" ? null : "calendar")}
+            className={cn(buttonClass, "px-2", flyout === "calendar" && "bg-subtle-hover")}
+          >
             <Clock />
-          </div>
+          </button>
 
           {/* Show desktop: the sliver at the far edge */}
           <button

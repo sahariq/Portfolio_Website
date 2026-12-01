@@ -112,8 +112,9 @@ export const apps: Record<string, AppDefinition> = {
     id: "paint",
     title: "Paint",
     icon: "/icons/apps/paint.png",
-    defaultWidth: 900,
-    defaultHeight: 650,
+    defaultWidth: 1100,
+    defaultHeight: 720,
+    minWidth: 560,
   },
   pdf: {
     id: "pdf",
