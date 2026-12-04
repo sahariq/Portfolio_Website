@@ -34,7 +34,8 @@ const registry: Record<string, (ctx: RenderContext) => ReactNode> = {
   "file-explorer": renderExplorer,
   "my-computer": renderExplorer,
   "recycle-bin": renderExplorer,
-  projects: () => <ProjectsApp />,
+  // payload.projectId opens straight on that project's page (used by Start)
+  projects: ({ payload }) => <ProjectsApp payload={payload} />,
   notepad: ({ windowId, payload }) => <Notepad windowId={windowId} filePath={asString(payload?.filePath)} />,
   terminal: () => <Terminal />,
   browser: ({ windowId, payload }) => <Browser windowId={windowId} payload={payload} />,

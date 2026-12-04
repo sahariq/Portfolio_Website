@@ -53,11 +53,13 @@ export const ProjectSchema = z.object({
   github: optionalUrl,
   live: optionalUrl,
   org: z.string().trim().optional(),
+  /** Groups projects in the Projects app, e.g. "AI & ML". Projects without one go under "Other". */
+  category: z.string().trim().optional(),
   featured: z.boolean().optional(),
   /** Optional: path under /public. Falls back to /folder.png */
   icon: optionalPublicPath,
-  /** Optional: path under /public */
-  screenshot: optionalPublicPath,
+  /** Optional: paths under /public, shown as the Store-style screenshot strip. The first is also the hero art. */
+  screenshots: z.array(publicPath).optional(),
 })
 
 export const EducationSchema = z.object({

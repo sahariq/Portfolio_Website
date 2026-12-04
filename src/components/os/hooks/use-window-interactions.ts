@@ -2,13 +2,56 @@
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react"
 import { useWindowStore } from "@/store/window-store"
-import type { WindowState } from "@/types/os"
+import type { SnapEdge, WindowState } from "@/types/os"
 
 export const TASKBAR_HEIGHT = 48
-const SNAP_THRESHOLD = 20
+/**
+ * How close to a screen edge the cursor must be to trigger a snap. Small is fine: while the
+ * button is held, browsers keep reporting the cursor after it leaves the page (as negative
+ * or too-large coordinates), so flicking past the edge still counts.
+ */
+const SNAP_THRESHOLD = 6
+/** Along an edge, this much at each end counts as a corner (quarter snap) */
+const CORNER_SIZE = 120
+/** The mouse must move this far before a press on the title bar becomes a drag */
+const DRAG_THRESHOLD = 4
 
 export type ResizeEdge = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw"
-export type SnapEdge = "left" | "right" | "top"
+export type { SnapEdge }
+/** Where a dragged window will land if released now */
+export type SnapTarget = SnapEdge | "maximize"
+
+/**
+ * Windows 11's drag-to-snap zones, read from the cursor (not the window's edge, so it works
+ * however wide the window is): top edge maximizes, side edges snap to a half, and the ends
+ * of an edge snap to a quarter.
+ */
+export function snapTargetAt(x: number, y: number, viewportWidth: number, viewportHeight: number): SnapTarget | null {
+  const atLeft = x <= SNAP_THRESHOLD
+  const atRight = x >= viewportWidth - SNAP_THRESHOLD
+  const atTop = y <= SNAP_THRESHOLD
+  const nearTop = y <= CORNER_SIZE
+  const nearBottom = y >= viewportHeight - CORNER_SIZE
+
+  if (atLeft) return nearTop ? "top-left" : nearBottom ? "bottom-left" : "left"
+  if (atRight) return nearTop ? "top-right" : nearBottom ? "bottom-right" : "right"
+  if (atTop) {
+    if (x <= CORNER_SIZE) return "top-left"
+    if (x >= viewportWidth - CORNER_SIZE) return "top-right"
+    return "maximize"
+  }
+  return null
+}
+
+interface DragSession {
+  /** Where the press started; until the mouse moves DRAG_THRESHOLD px it's still just a click */
+  startX: number
+  startY: number
+  started: boolean
+  /** Cursor position inside the window, as a fraction, used when a maximized/snapped window restores */
+  fractionX: number
+  offsetY: number
+}
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max)
 
@@ -31,6 +74,8 @@ export function useWindowInteractions(win: WindowState, isMobile: boolean) {
   const focusWindow = useWindowStore((s) => s.focusWindow)
   const restoreWindow = useWindowStore((s) => s.restoreWindow)
   const snapWindow = useWindowStore((s) => s.snapWindow)
+  const maximizeWindow = useWindowStore((s) => s.maximizeWindow)
+  const closeSnapAssist = useWindowStore((s) => s.closeSnapAssist)
   const updateWindowPosition = useWindowStore((s) => s.updateWindowPosition)
   const updateWindowSize = useWindowStore((s) => s.updateWindowSize)
 
@@ -39,15 +84,15 @@ export function useWindowInteractions(win: WindowState, isMobile: boolean) {
     winRef.current = win
   })
 
-  const dragOffsetRef = useRef({ x: 0, y: 0 })
+  const dragRef = useRef<DragSession | null>(null)
   const resizeRef = useRef<ResizeSession | null>(null)
-  const snapRef = useRef<SnapEdge | null>(null)
+  const snapRef = useRef<SnapTarget | null>(null)
 
   const [isDragging, setIsDragging] = useState(false)
   const [isResizing, setIsResizing] = useState(false)
-  const [previewSnap, setPreviewSnapState] = useState<SnapEdge | null>(null)
+  const [previewSnap, setPreviewSnapState] = useState<SnapTarget | null>(null)
 
-  const setPreviewSnap = useCallback((edge: SnapEdge | null) => {
+  const setPreviewSnap = useCallback((edge: SnapTarget | null) => {
     if (snapRef.current === edge) return
     snapRef.current = edge
     setPreviewSnapState(edge)
@@ -61,19 +106,27 @@ export function useWindowInteractions(win: WindowState, isMobile: boolean) {
       const viewportWidth = window.innerWidth
       const viewportHeight = window.innerHeight - TASKBAR_HEIGHT
 
-      if (isDragging) {
-        if (e.clientX <= SNAP_THRESHOLD) setPreviewSnap("left")
-        else if (e.clientX >= viewportWidth - SNAP_THRESHOLD) setPreviewSnap("right")
-        else if (e.clientY <= SNAP_THRESHOLD) setPreviewSnap("top")
-        else {
-          setPreviewSnap(null)
-          const { x: offsetX, y: offsetY } = dragOffsetRef.current
-          updateWindowPosition(
-            w.id,
-            clamp(e.clientX - offsetX, 0, Math.max(0, viewportWidth - w.width)),
-            clamp(e.clientY - offsetY, 0, Math.max(0, viewportHeight - w.height)),
-          )
+      const d = dragRef.current
+      if (isDragging && d) {
+        if (!d.started) {
+          if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < DRAG_THRESHOLD) return
+          d.started = true
+          closeSnapAssist()
+          // Only now does a maximized or snapped window pop back to its normal size, so a plain
+          // click (or the first half of a double-click) on its title bar leaves it alone.
+          if (w.isMaximized || w.snapEdge) restoreWindow(w.id)
         }
+
+        // The window always follows the cursor, even over a snap zone, like Windows does.
+        // w.width/height are the floating size (snapping and maximizing never change them), and
+        // the fraction keeps the cursor over the same spot of the title bar after a restore.
+        const { width, height } = w
+        updateWindowPosition(
+          w.id,
+          clamp(e.clientX - d.fractionX * width, 0, Math.max(0, viewportWidth - width)),
+          clamp(e.clientY - d.offsetY, 0, Math.max(0, viewportHeight - height)),
+        )
+        setPreviewSnap(snapTargetAt(e.clientX, e.clientY, viewportWidth, viewportHeight))
       }
 
       const r = resizeRef.current
@@ -107,7 +160,12 @@ export function useWindowInteractions(win: WindowState, isMobile: boolean) {
     }
 
     const onUp = () => {
-      if (isDragging && snapRef.current) snapWindow(winRef.current.id, snapRef.current)
+      const target = snapRef.current
+      if (isDragging && dragRef.current?.started && target) {
+        if (target === "maximize") maximizeWindow(winRef.current.id)
+        else snapWindow(winRef.current.id, target, { assist: true })
+      }
+      dragRef.current = null
       resizeRef.current = null
       setPreviewSnap(null)
       setIsDragging(false)
@@ -122,7 +180,7 @@ export function useWindowInteractions(win: WindowState, isMobile: boolean) {
       document.removeEventListener("mouseup", onUp)
       document.body.style.userSelect = ""
     }
-  }, [isDragging, isResizing, setPreviewSnap, snapWindow, updateWindowPosition, updateWindowSize])
+  }, [isDragging, isResizing, setPreviewSnap, snapWindow, maximizeWindow, restoreWindow, closeSnapAssist, updateWindowPosition, updateWindowSize])
 
   const onTitleBarMouseDown = useCallback(
     (e: ReactMouseEvent) => {
@@ -137,16 +195,20 @@ export function useWindowInteractions(win: WindowState, isMobile: boolean) {
       e.preventDefault()
       focusWindow(win.id)
 
-      if (win.isMaximized || win.snapEdge) {
-        // Dragging a maximized or snapped window restores it, with the cursor centred on the title bar
-        restoreWindow(win.id)
-        dragOffsetRef.current = { x: win.width / 2, y: 15 }
-      } else {
-        dragOffsetRef.current = { x: e.clientX - win.x, y: e.clientY - win.y }
+      // Measure the window as drawn (maximized and snapped windows are sized by CSS, not by
+      // win.x/width), and remember where in it the cursor is.
+      const frame = (e.currentTarget as HTMLElement).closest<HTMLElement>("[data-window-frame]")
+      const rect = frame?.getBoundingClientRect() ?? { left: win.x, top: win.y, width: win.width }
+      dragRef.current = {
+        startX: e.clientX,
+        startY: e.clientY,
+        started: false,
+        fractionX: rect.width > 0 ? (e.clientX - rect.left) / rect.width : 0.5,
+        offsetY: e.clientY - rect.top,
       }
       setIsDragging(true)
     },
-    [focusWindow, isMobile, restoreWindow, win],
+    [focusWindow, isMobile, win],
   )
 
   const onResizeStart = useCallback(

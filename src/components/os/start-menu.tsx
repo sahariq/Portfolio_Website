@@ -1,5 +1,6 @@
 "use client"
 
+import type { WindowPayload } from "@/types/os"
 import type React from "react"
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, Power, Search, User } from "lucide-react"
@@ -25,6 +26,8 @@ interface StartItem {
   title: string
   icon: string
   subtitle?: string
+  /** Launch data, e.g. { projectId } to open a project's own page */
+  payload?: WindowPayload
 }
 
 // Only apps that actually have a window to open. The order is the order of the Pinned grid.
@@ -66,6 +69,7 @@ const recommendedItems: StartItem[] = [
     .map((p) => ({
       key: `rec-${p.id}`,
       appId: "projects",
+      payload: { projectId: p.id },
       // "Aegis — AI-Driven Threat Detection…" becomes "Aegis"
       title: p.title.split(/\s[—–-]\s/)[0],
       icon: p.icon ?? apps.projects.icon,
@@ -80,6 +84,7 @@ const searchIndex: (StartItem & { haystack: string })[] = [
   ...projects.map((p) => ({
     key: `search-${p.id}`,
     appId: "projects",
+    payload: { projectId: p.id },
     title: p.title,
     icon: p.icon ?? apps.projects.icon,
     subtitle: "Project",
@@ -112,9 +117,9 @@ function ChipButton({ onClick, children }: { onClick: () => void; children: Reac
 }
 
 /** A row with a 32px icon, a title and a subtitle: used by Recommended, All apps and search. */
-function ListRow({ item, onOpen }: { item: StartItem; onOpen: (appId: string) => void }) {
+function ListRow({ item, onOpen }: { item: StartItem; onOpen: (appId: string, payload?: WindowPayload) => void }) {
   return (
-    <button onClick={() => onOpen(item.appId)} className={cn(itemClass, "flex h-14 w-full items-center gap-3 px-3 text-left")}>
+    <button onClick={() => onOpen(item.appId, item.payload)} className={cn(itemClass, "flex h-14 w-full items-center gap-3 px-3 text-left")}>
       <img src={item.icon} alt="" className="h-8 w-8 shrink-0 object-contain" draggable={false} />
       <span className="min-w-0">
         <span className="block truncate text-body">{item.title}</span>
@@ -142,10 +147,10 @@ export const StartMenu = forwardRef<StartMenuRef, StartMenuProps>(function Start
   }, [isOpen])
 
   const handleOpen = useCallback(
-    (appId: string) => {
+    (appId: string, payload?: WindowPayload) => {
       const app = apps[appId]
       if (!app) return
-      openWindow(app)
+      openWindow(app, payload)
       onClose()
     },
     [openWindow, onClose],
@@ -182,7 +187,7 @@ export const StartMenu = forwardRef<StartMenuRef, StartMenuProps>(function Start
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && results[0]) handleOpen(results[0].appId)
+                if (e.key === "Enter" && results[0]) handleOpen(results[0].appId, results[0].payload)
               }}
               placeholder="Search for apps and projects"
               aria-label="Search"

@@ -1,5 +1,12 @@
 export type WindowPayload = Record<string, unknown>
 
+/**
+ * The screen regions a window can snap to, as in Windows 11: two halves and four quarters.
+ * "Full screen" is not a snap zone: dragging to the top edge maximizes the window instead,
+ * so the maximize button and double-click keep working the same way afterwards.
+ */
+export type SnapEdge = "left" | "right" | "top-left" | "top-right" | "bottom-left" | "bottom-right"
+
 export interface WindowState {
   id: string
   appId: string
@@ -14,7 +21,7 @@ export interface WindowState {
   isMinimized: boolean
   isMaximized: boolean
   zIndex: number
-  snapEdge: "left" | "right" | "top" | null
+  snapEdge: SnapEdge | null
   /** Per-window launch data, e.g. { path: "/Pictures" } for the file explorer */
   payload?: WindowPayload
 }

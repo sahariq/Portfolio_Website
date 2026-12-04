@@ -70,8 +70,10 @@ export const apps: Record<string, AppDefinition> = {
     id: "about",
     title: "About Me",
     icon: "/icons/system/info.ico",
-    defaultWidth: 600,
-    defaultHeight: 500,
+    // Big enough that the header, actions and first job fit without scrolling: it's the welcome screen
+    defaultWidth: 780,
+    defaultHeight: 680,
+    minWidth: 480,
   },
   devtools: {
     id: "devtools",
@@ -133,11 +135,14 @@ export const apps: Record<string, AppDefinition> = {
   projects: {
     id: "projects",
     title: "Projects",
-    icon: "/icons/system/folder.png",
-    defaultWidth: 900,
-    defaultHeight: 600,
-    minWidth: 500,
-    minHeight: 400,
+    icon: "/icons/apps/projects.svg",
+    // Store-sized, so the hero and spotlight sit side by side
+    defaultWidth: 1200,
+    defaultHeight: 800,
+    minWidth: 640,
+    minHeight: 420,
+    // Store-style: back button and search live in its own title bar
+    customTitleBar: true,
   },
 }
 
@@ -152,7 +157,7 @@ export const desktopIcons: DesktopIconData[] = [
   { id: "icon-8", title: "DuckDuckGo", icon: "/icons/apps/duckduckgo.png", appId: "browser", gridPosition: { row: 2, col: 1 } },
   { id: "icon-9", title: "Settings", icon: "/icons/system/settings.ico", appId: "settings", gridPosition: { row: 3, col: 1 } },
   { id: "icon-10", title: "About Me", icon: "/icons/system/info.ico", appId: "about", gridPosition: { row: 0, col: 2 } },
-  { id: "icon-11", title: "Projects", icon: "/icons/system/folder.png", appId: "projects", gridPosition: { row: 1, col: 2 }, description: "Showcase of my work" },
+  { id: "icon-11", title: "Projects", icon: "/icons/apps/projects.svg", appId: "projects", gridPosition: { row: 1, col: 2 }, description: "Showcase of my work" },
   { id: "icon-12", title: "Resume", icon: "/icons/apps/pdf.png", appId: "pdf", gridPosition: { row: 2, col: 2 } },
 ]
 

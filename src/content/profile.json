@@ -132,6 +132,7 @@
       "id": "aegis",
       "title": "Aegis — AI-Driven Threat Detection & Security Advisory Platform",
       "period": "Jun 2025 – May 2026",
+      "category": "Security",
       "stack": [
         "Python",
         "FastAPI",
@@ -162,6 +163,7 @@
       "id": "air-quality",
       "title": "Air Quality Monitoring System",
       "period": "Jun 2026 – Present",
+      "category": "Web apps",
       "stack": [
         "Vue 3",
         "Pinia",
@@ -184,6 +186,7 @@
       "id": "marka-e-haq",
       "title": "Marka e Haq Parking Management System",
       "period": "Aug 2026 – Present",
+      "category": "Web apps",
       "stack": [
         "Vue.js",
         "Vuex"
@@ -200,6 +203,7 @@
       "id": "e2ee-messaging",
       "title": "Secure End-to-End Encrypted Messaging & File Sharing",
       "period": "Dec 2025",
+      "category": "Security",
       "stack": [
         "React",
         "Web Crypto API",
@@ -222,6 +226,7 @@
       "id": "rag-handbook",
       "title": "RAG FYP Handbook Assistant",
       "period": "2025",
+      "category": "AI & ML",
       "stack": [
         "Python",
         "LangChain",
@@ -238,6 +243,7 @@
       "id": "disaster-agent",
       "title": "AI Agent for Disaster Resource & Volunteer Allocation",
       "period": "Sep 2025 – Dec 2025",
+      "category": "AI & ML",
       "stack": [
         "Python",
         "PuLP",
@@ -259,6 +265,7 @@
       "id": "cinematch",
       "title": "CineMatch — AI Movie Recommendation Engine",
       "period": "Apr 2025 – Apr 2026",
+      "category": "AI & ML",
       "stack": [
         "Python",
         "NLP",
@@ -277,6 +284,7 @@
       "id": "xray-cnn",
       "title": "Chest X-Ray CNN — Pneumonia Detection",
       "period": "Apr 2026",
+      "category": "AI & ML",
       "stack": [
         "Python",
         "TensorFlow",
@@ -295,6 +303,7 @@
       "id": "portfolio-os",
       "title": "Portfolio OS — Windows Style",
       "period": "Feb 2026",
+      "category": "Web apps",
       "stack": [
         "Next.js",
         "React",

@@ -11,8 +11,8 @@ import {
   useConstrainToViewport,
   useWindowInteractions,
   type ResizeEdge,
-  type SnapEdge,
 } from "@/components/os/hooks/use-window-interactions"
+import { SnapLayoutsTrigger, SnapPreview, ZONE_STYLES } from "./snap"
 import { AppRenderer } from "@/apps/app-renderer"
 import { AppErrorBoundary } from "./app-error-boundary"
 import { useContextMenu } from "./context-menu"
@@ -31,12 +31,6 @@ const FULL_SCREEN: CSSProperties = {
   left: 0,
   width: "100%",
   height: `calc(100dvh - ${TASKBAR_HEIGHT}px)`,
-}
-
-const SNAP_STYLES: Record<SnapEdge, CSSProperties> = {
-  left: { ...FULL_SCREEN, width: "50%" },
-  right: { ...FULL_SCREEN, left: "50%", width: "50%" },
-  top: FULL_SCREEN,
 }
 
 const RESIZE_HANDLES: { edge: ResizeEdge; className: string }[] = [
@@ -75,7 +69,7 @@ function getWindowStyle(
   }
 
   if (win.isMaximized) return { ...FULL_SCREEN, zIndex, borderRadius: 0 }
-  if (win.snapEdge) return { ...SNAP_STYLES[win.snapEdge], zIndex }
+  if (win.snapEdge) return { ...ZONE_STYLES[win.snapEdge], zIndex }
   return { top: win.y, left: win.x, width: win.width, height: win.height, zIndex }
 }
 
@@ -196,17 +190,20 @@ function WindowInner({ win }: WindowProps) {
       >
         <Minus className="h-4 w-4" strokeWidth={1} />
       </button>
-      <button
-        onClick={handleMaximizeToggle}
-        className={cn(controlClass, isMobile ? "hidden" : "flex h-8 w-[46px]")}
-        aria-label={win.isMaximized ? "Restore" : "Maximize"}
-      >
-        {win.isMaximized || win.snapEdge ? (
-          <Copy className="h-3 w-3 rotate-180" strokeWidth={1.25} />
-        ) : (
-          <Square className="h-2.5 w-2.5" strokeWidth={1.25} />
-        )}
-      </button>
+      <SnapLayoutsTrigger windowId={win.id}>
+        <button
+          onClick={handleMaximizeToggle}
+          className={cn(controlClass, isMobile ? "hidden" : "flex h-8 w-[46px]")}
+          aria-label={win.isMaximized ? "Restore" : "Maximize"}
+        >
+          {/* A snapped window still shows Maximize, as in Windows: clicking it fills the screen */}
+          {win.isMaximized ? (
+            <Copy className="h-3 w-3 rotate-180" strokeWidth={1.25} />
+          ) : (
+            <Square className="h-2.5 w-2.5" strokeWidth={1.25} />
+          )}
+        </button>
+      </SnapLayoutsTrigger>
       <button
         onClick={handleClose}
         className={cn(
@@ -239,23 +236,12 @@ function WindowInner({ win }: WindowProps) {
 
   return (
     <>
-      {previewSnap && (
-        <div
-          className={cn(
-            "fixed pointer-events-none z-[9998]",
-            // Windows 11 snap preview: a frosted placeholder, inset from the screen edges
-            "acrylic border border-stroke-surface rounded-overlay m-2",
-            animationsEnabled && "animate-in fade-in zoom-in-95 duration-150",
-            previewSnap === "left" && "top-0 left-0 w-[calc(50%-16px)] h-[calc(100dvh-64px)]",
-            previewSnap === "right" && "top-0 right-0 w-[calc(50%-16px)] h-[calc(100dvh-64px)]",
-            previewSnap === "top" && "top-0 left-0 w-[calc(100%-16px)] h-[calc(100dvh-64px)]",
-          )}
-        />
-      )}
+      {previewSnap && <SnapPreview target={previewSnap} />}
 
       <div
         role="group"
         aria-label={win.title}
+        data-window-frame
         className={cn(
           "absolute flex flex-col overflow-hidden",
           "border border-stroke-surface",

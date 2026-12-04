@@ -162,9 +162,9 @@ export function MobileHome({ onOpenDesktop }: { onOpenDesktop: () => void }) {
                       <li key={h}>{h}</li>
                     ))}
                   </ul>
-                  {p.screenshot && (
+                  {p.screenshots?.[0] && (
                     <Image
-                      src={p.screenshot}
+                      src={p.screenshots[0]}
                       alt={`${p.title} screenshot`}
                       width={800}
                       height={480}

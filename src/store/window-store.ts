@@ -1,13 +1,15 @@
 "use client"
 
 import { create } from "zustand"
-import type { WindowState, AppDefinition, WindowPayload } from "@/types/os"
+import type { WindowState, AppDefinition, WindowPayload, SnapEdge } from "@/types/os"
 
 interface WindowStore {
   windows: WindowState[]
   activeWindowId: string | null
   highestZIndex: number
   startMenuOpen: boolean
+  /** Snap Assist: the empty half waiting to be filled after a window snapped to the other one */
+  snapAssist: SnapEdge | null
 
   openWindow: (app: AppDefinition, payload?: WindowPayload) => void
   closeWindow: (id: string) => void
@@ -21,7 +23,9 @@ interface WindowStore {
   setWindowTitle: (id: string, title: string) => void
   updateWindowPosition: (id: string, x: number, y: number) => void
   updateWindowSize: (id: string, width: number, height: number) => void
-  snapWindow: (id: string, edge: "left" | "right" | "top" | null) => void
+  /** Snap to a half or quarter. With `assist`, a half-snap offers the other windows for the opposite half. */
+  snapWindow: (id: string, edge: SnapEdge, options?: { assist?: boolean }) => void
+  closeSnapAssist: () => void
   setStartMenuOpen: (open: boolean) => void
   toggleStartMenu: () => void
   getWindowById: (id: string) => WindowState | undefined
@@ -39,6 +43,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
   activeWindowId: null,
   highestZIndex: 100,
   startMenuOpen: false,
+  snapAssist: null,
 
   openWindow: (app, payload) => {
     const { windows, highestZIndex } = get()
@@ -90,6 +95,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
       const windows = state.windows.filter((w) => w.id !== id)
       return {
         windows,
+        snapAssist: windows.length > 1 ? state.snapAssist : null,
         activeWindowId: state.activeWindowId === id ? topWindowId(windows) : state.activeWindowId,
       }
     })
@@ -159,11 +165,24 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
     }))
   },
 
-  snapWindow: (id, edge) => {
+  snapWindow: (id, edge, options) => {
+    get().focusWindow(id)
     set((state) => ({
       windows: state.windows.map((w) => (w.id === id ? { ...w, snapEdge: edge, isMaximized: false } : w)),
+      snapAssist: null,
     }))
+
+    // Snap Assist, like Windows 11: snap one window to a half and the other half offers your
+    // remaining windows, so two clicks put them side by side. Skipped when the other half is
+    // already taken or there's nothing to offer.
+    if (!options?.assist || (edge !== "left" && edge !== "right")) return
+    const opposite = edge === "left" ? "right" : "left"
+    const others = get().windows.filter((w) => w.id !== id)
+    const halfTaken = others.some((w) => w.snapEdge === opposite && !w.isMinimized)
+    if (others.length > 0 && !halfTaken) set({ snapAssist: opposite })
   },
+
+  closeSnapAssist: () => set({ snapAssist: null }),
 
   setStartMenuOpen: (open) => set({ startMenuOpen: open }),
   toggleStartMenu: () => set((state) => ({ startMenuOpen: !state.startMenuOpen })),

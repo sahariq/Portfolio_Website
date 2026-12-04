@@ -6,6 +6,7 @@ import { useSystemSounds } from "@/components/os/hooks/use-system-sounds"
 import { apps, desktopIcons } from "@/apps/registry"
 import { DesktopIcon, ICON_METRICS } from "./desktop-icon"
 import { Window } from "./window"
+import { SnapAssist } from "./snap"
 import { Taskbar } from "./taskbar"
 import { ContextMenu, useContextMenu } from "./context-menu"
 import type { MenuEntry } from "@/store/context-menu-store"
@@ -70,6 +71,29 @@ export function Desktop() {
   const [refreshing, setRefreshing] = useState(false)
   const refreshTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(refreshTimer.current), [])
+
+  // Welcome screen: open About Me on first load so visitors don't land on an empty wallpaper
+  // and have to guess what to click. It's sized and centred to fit the screen, because the
+  // registry size is a fixed pixel value and laptops vary a lot.
+  // openWindow reuses an existing About window, so React's double-run of effects in
+  // development (Strict Mode) can't open two.
+  useEffect(() => {
+    const store = useWindowStore.getState()
+    if (store.windows.length > 0) return
+    store.openWindow(apps.about)
+    const win = useWindowStore.getState().windows.find((w) => w.appId === "about")
+    if (!win) return
+    const margin = 24
+    const availableHeight = window.innerHeight - TASKBAR_HEIGHT
+    const width = Math.max(win.minWidth, Math.min(win.width, window.innerWidth - margin * 2))
+    const height = Math.max(win.minHeight, Math.min(win.height, availableHeight - margin * 2))
+    store.updateWindowSize(win.id, width, height)
+    store.updateWindowPosition(
+      win.id,
+      Math.max(0, Math.round((window.innerWidth - width) / 2)),
+      Math.max(0, Math.round((availableHeight - height) / 2)),
+    )
+  }, [])
 
   const prevWindowCountRef = useRef(windows.length)
 
@@ -168,6 +192,8 @@ export function Desktop() {
       {windows.map((win) => (
         <Window key={win.id} win={win} />
       ))}
+
+      <SnapAssist />
 
       {/* Taskbar */}
       <Taskbar />

@@ -1,131 +1,127 @@
-# Portfolio OS
+<div align="center">
 
-**Sahar Iqbal | Full Stack AI Engineer**
+# Sahar Iqbal
 
-My personal portfolio, built as a Windows-style desktop that runs in the browser. You can drag, resize and snap
-windows, use the taskbar and Start menu, and open working apps: a file explorer, terminal, browser, paint
-program, photo viewer and PDF viewer. On phones it switches to a fast single-column page.
+**Full Stack AI Engineer** · Islamabad, Pakistan
 
-**Live:** https://portfolio-website-ten-blond-29.vercel.app
-· [LinkedIn](https://www.linkedin.com/in/sahar-iqbal-483b162a9)
-· [GitHub](https://github.com/sahariq)
+I build production web platforms and the AI systems behind them,<br/>
+from Vue and React frontends to FastAPI services, RAG pipelines and ML models.
 
-<!-- TODO: add a screenshot or short GIF of the desktop here, e.g. ![Portfolio OS](docs/screenshot.png) -->
+[**Portfolio**](https://portfolio-website-ten-blond-29.vercel.app) &nbsp;·&nbsp;
+[**LinkedIn**](https://www.linkedin.com/in/sahar-iqbal-483b162a9) &nbsp;·&nbsp;
+[**Email**](mailto:sahariqbalmalik05@gmail.com) &nbsp;·&nbsp;
+[**Resume**](https://portfolio-website-ten-blond-29.vercel.app/files/Documents/Resume.pdf)
 
----
+</div>
 
-## Tech stack
+<br/>
 
-| Area      | Choice                                                         |
-| --------- | -------------------------------------------------------------- |
-| Framework | Next.js 16 (App Router), React 19, TypeScript                  |
-| State     | Zustand (window manager, settings persisted to `localStorage`) |
-| Styling   | Tailwind CSS 4, Radix UI primitives                            |
-| Hosting   | Vercel (+ Vercel Analytics)                                    |
+### Right now
 
-## Architecture
+- **Full Stack Engineer at One Network (FWO)**, shipping government applications used by 50,000+ people at 99.9% uptime
+- **Building Punjab's air quality operations platform**: 44 ground stations across 41 districts, with live fleet dispatch
+- **Founder of Captain Hook PK**, an e-commerce business I've run and grown since 2023
+- **Recent graduate**: BS Software Engineering, FAST-NUCES (2022–2026)
 
-### Project structure
+<br/>
 
-```
-src/
-├── app/                        Next.js routes only (App Router)
-│   ├── page.tsx                → HomeShell: desktop UI on large screens, mobile page on small ones
-│   ├── layout.tsx              → metadata, fonts, analytics
-│   ├── opengraph-image.tsx     → generated link-preview image
-│   └── api/
-│       ├── files/              → sandboxed, read-only directory listing for the File Explorer
-│       └── browser/fetch/      → server-side page fetcher for the Browser's reader mode
-├── apps/                       One module per desktop app
-│   ├── registry.ts             → app metadata (title, icon, default size)
-│   ├── app-renderer.tsx        → maps app id → lazily loaded component
-│   ├── paint/                  → multi-file apps get their own folder (components, context, hooks)
-│   ├── photo-viewer/
-│   ├── settings/
-│   └── terminal.tsx, browser.tsx, …   single-file apps
-├── components/
-│   ├── os/                     → desktop shell: windows, taskbar, Start menu (+ its private hooks)
-│   ├── mobile/                 → single-column mobile portfolio
-│   └── ui/                     → shadcn/ui primitives
-├── content/profile.ts          Single source of truth for bio, experience, projects, skills
-├── store/                      Zustand stores (windows, settings, file explorer)
-├── hooks/                      Hooks shared across features
-├── lib/                        Framework-agnostic utilities
-├── styles/                     Design tokens and Windows-style CSS
-└── types/                      Shared TypeScript types
-public/
-├── icons/{apps,system,projects}/
-├── images/                     wallpaper, profile photo
-└── files/                      contents of the virtual file system
-docs/                           project notes and roadmap
-```
+### Selected work
 
-**Conventions**
+<table>
+<tr>
+<td width="50%" valign="top">
 
-- **Organize by feature, then by type.** Code used by only one feature lives inside that feature's
-  folder (for example, `apps/paint/use-draw.ts`). Top-level `hooks/`, `lib/` and `types/` are only for
-  code shared across features.
-- **`app/` holds routes only.** UI lives in `components/` and `apps/`, so the route tree stays easy to read.
-- **Assets use kebab-case names with no spaces.** Vercel runs on case-sensitive Linux, so a filename that
-  only works on Windows/macOS would 404 in production.
+**[Aegis](https://github.com/sahariq/Aegis)**<br/>
+<sub>AI THREAT DETECTION · FINAL-YEAR PROJECT</sub>
 
-### Window manager
+Intrusion detection for SMEs. A hybrid CNN-LSTM + XGBoost model hits a **>99.5% true positive rate**, and a RAG chatbot maps every alert to MITRE ATT&CK remediation. SHAP/LIME explanations, live WebSocket alerts, sub-second inference.
 
-All open windows live in one Zustand store (`src/store/window-store.ts`). Each window has position, size,
-z-index, and minimized/maximized/snapped state. Focus works by incrementing a global z-index counter.
-When a window closes or minimizes, focus moves to the topmost visible window. Drag, resize and
-edge-snapping (left/right half, top to maximize) are in `src/components/os/hooks/use-window-interactions.ts`. Drag data is
-kept in refs, so document listeners are attached once per drag instead of being re-created on every
-mouse move.
+<sub>`PyTorch` `XGBoost` `FastAPI` `LangChain` `React` `Docker`</sub>
 
-Apps are registered in `src/apps/registry.ts` and rendered through `src/apps/app-renderer.tsx`. Each app is loaded
-with `next/dynamic`, so its code is fetched only when its window first opens, and runs inside an error
-boundary so one crashing app can't take down the whole desktop.
+</td>
+<td width="50%" valign="top">
 
-### Content is data
+**Air Quality Monitoring System**<br/>
+<sub>GOVERNMENT PLATFORM · ONE NETWORK</sub>
 
-Everything about me (bio, experience, projects, skills, education) is in `src/content/profile.ts`. The About
-window, Projects app, Terminal commands, mobile page and link-preview image all read from that file, so
-they always show the same content.
+Real-time AQI monitoring, alerts and regulatory reporting for the province of Punjab, plus **live tracking and dispatch for water-cannon trucks** with route replay. Role-based access enforced end to end.
 
-### Server routes
+<sub>`Vue 3` `Pinia` `Django` `WebSockets` `Leaflet` `JWT`</sub>
 
-- **`/api/files`** lists directories under `public/files` only. Paths are normalized and resolved, then
-  checked to stay inside that root, so `../` traversal and null bytes are rejected.
-- **`/api/browser/fetch`** fetches external pages for the Browser's reader mode, with SSRF protection
-  (`safe-fetch.ts`). Destination checks use Node's `net.BlockList`, covering private, loopback,
-  link-local, CGNAT, NAT64 and IPv4-mapped IPv6 ranges. The check runs inside the socket's DNS lookup, so
-  the address that gets checked is the address that gets connected to, which closes DNS rebinding.
-  Redirects are followed manually and every hop is re-checked. Responses are limited to `text/html`,
-  12 seconds and 2 MB *after* decompression, and errors are mapped to safe status codes.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-### Responsive strategy
+**[E2E Encrypted Messenger](https://github.com/sahariq/Secure-End-to-End-Encrypted-Messaging-File-Sharing-System)**<br/>
+<sub>SECURITY · APPLIED CRYPTOGRAPHY</sub>
 
-Below 1024px, `HomeShell` shows a single-column page instead of the desktop. The switch uses only CSS
-breakpoints, so the server render is correct and there's no layout flash on load. Visitors can still
-choose to open the desktop version.
+Messaging and file sharing where **the server never sees plaintext**. ECDH key exchange, ECDSA signatures, AES-256-GCM and replay defence, most of it written from scratch and tested against a STRIDE threat model.
 
-## Things to try
+<sub>`React` `Web Crypto API` `Node.js` `MongoDB`</sub>
 
-- Open **Terminal** and run `help`, `experience`, `projects`, `project aegis`, `resume` or `open paint`.
-- Drag a window to the left or right edge of the screen to snap it, or to the top to maximize it.
-- Open **Projects** to see detailed write-ups of my work.
+</td>
+<td width="50%" valign="top">
 
-## Running locally
+**[Portfolio OS](https://portfolio-website-ten-blond-29.vercel.app)**<br/>
+<sub>WEB · THIS IS MY PORTFOLIO</sub>
 
-Requires Node.js 18+ and pnpm.
+My portfolio, built as a Windows 11 desktop in the browser. **A custom window manager** with drag, resize and snap, a taskbar and Start menu, and working apps: File Explorer, Terminal, Paint, Photos and more.
 
-```sh
-git clone https://github.com/sahariq/Portfolio_Website.git
-cd Portfolio_Website
-pnpm install
-pnpm dev        # http://localhost:3000
-```
+<sub>`Next.js` `React` `TypeScript` `Zustand` `Tailwind`</sub>
 
-Other scripts: `pnpm build`, `pnpm start`, `pnpm lint`.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-## Updating content
+**[Chest X-Ray CNN](https://github.com/sahariq/chest-xray-cnn)**<br/>
+<sub>DEEP LEARNING · MEDICAL IMAGING</sub>
 
-- Edit `src/content/profile.ts` to change bio, experience, projects or skills. Every view updates automatically.
-- Replace `public/files/Documents/Resume.pdf` to update the resume.
-- Add files under `public/files/` to make them appear in the File Explorer.
+A CNN built from scratch to detect pneumonia in chest X-rays: **AUC-ROC 0.926, F1 0.888**, with experiments on augmentation and regularization.
+
+<sub>`TensorFlow` `Scikit-learn` `Python`</sub>
+
+</td>
+<td width="50%" valign="top">
+
+**[Disaster Response Agent](https://github.com/sahariq/AI-Agent-for-Disaster-Resource-and-Volunteer-Allocation)**<br/>
+<sub>AI AGENTS · OPTIMIZATION</sub>
+
+An agent that allocates volunteers and resources across disaster zones by severity and availability, using **integer programming with capacity constraints** and a live Streamlit dashboard.
+
+<sub>`Python` `PuLP` `GeoPandas` `Streamlit`</sub>
+
+</td>
+</tr>
+</table>
+
+<sub>Also: [CineMatch](https://github.com/sahariq/movie_recommender), a mood-aware movie recommender (NLP + genetic algorithms) · a RAG assistant for the FAST FYP handbook · Marka e Haq, a real-time parking platform with biometric login</sub>
+
+<br/>
+
+### Experience
+
+| Role | Where | When |
+| :-- | :-- | :-- |
+| Full Stack Engineer | One Network (FWO) | Jun 2026 – now |
+| Founder & Owner | Captain Hook PK | 2023 – now |
+| Product Management Intern | Nayatel | Jun – Jul 2025 |
+| Product Analyst | CodingKey | Jan – Aug 2024 |
+
+<br/>
+
+### Toolbox
+
+| | |
+| :-- | :-- |
+| **AI / ML** | <img src="https://skillicons.dev/icons?i=python,pytorch,tensorflow,sklearn" height="32" /> &nbsp; LangChain · RAG · vector databases · agentic workflows · SHAP/LIME |
+| **Backend** | <img src="https://skillicons.dev/icons?i=fastapi,nodejs,express,django,postgres,mongodb" height="32" /> |
+| **Frontend** | <img src="https://skillicons.dev/icons?i=ts,react,vue,nextjs,tailwind,figma" height="32" /> |
+| **Cloud** | <img src="https://skillicons.dev/icons?i=docker,aws,vercel,netlify,githubactions,git" height="32" /> &nbsp; AWS Cloud Practitioner · AWS Cloud Web Application Builder |
+
+<br/>
+
+> [!NOTE]
+> **Open to Full Stack and AI Engineering roles**, remote or hybrid. The quickest way to reach me is
+> [email](mailto:sahariqbalmalik05@gmail.com) or [LinkedIn](https://www.linkedin.com/in/sahar-iqbal-483b162a9).

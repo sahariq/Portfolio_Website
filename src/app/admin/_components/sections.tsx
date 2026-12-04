@@ -198,6 +198,7 @@ function ProjectCard({ index, count, id, isNew, onMove, onRemove }: CardProps) {
         <TextField label="ID (slug)" name={`${p}.id`} hint="Unique, e.g. my-project" />
         <TextField label="Period" name={`${p}.period`} />
         <TextField label="Organisation" name={`${p}.org`} hint="Optional" />
+        <TextField label="Category" name={`${p}.category`} hint="Optional, groups projects, e.g. AI & ML" />
         <label className="flex items-center gap-2 self-end pb-2 text-sm">
           <input type="checkbox" className="size-4 accent-[var(--primary)]" {...register(`${p}.featured`)} />
           Featured project
@@ -205,7 +206,6 @@ function ProjectCard({ index, count, id, isNew, onMove, onRemove }: CardProps) {
         <TextField label="GitHub URL" name={`${p}.github`} hint="Optional" type="url" />
         <TextField label="Live URL" name={`${p}.live`} hint="Optional" type="url" />
         <TextField label="Icon" name={`${p}.icon`} hint="Optional path under /public, e.g. /icons/projects/ai.png" />
-        <TextField label="Screenshot" name={`${p}.screenshot`} hint="Optional path under /public" />
         <TextField label="Summary" name={`${p}.summary`} multiline className="sm:col-span-2" />
       </div>
       <div className="flex flex-col gap-1.5">
@@ -213,6 +213,7 @@ function ProjectCard({ index, count, id, isNew, onMove, onRemove }: CardProps) {
         <TagInput name={`${p}.stack`} />
       </div>
       <StringList name={`${p}.highlights`} label="Highlights" addLabel="Add highlight" />
+      <StringList name={`${p}.screenshots`} label="Screenshots (paths under /public, e.g. /images/projects/aegis-1.png)" addLabel="Add screenshot" />
     </ItemCard>
   )
 }
